@@ -1,0 +1,274 @@
+<?xml version="1.0" ?>
+<!--
+  ============================================================================
+  ROS 智能小车无人驾驶 —— 比赛场地（校园）  Gazebo Classic 版
+
+  ★ 几何/颜色/设施全部取自 /home/hh/campus.sdf（2026-10-17 移植）。
+    那份是 **Gazebo Sim (gz-sim)** 写的，本项目跑的是 ROS Noetic + Gazebo
+    Classic 11，因此做了如下适配（几何一个数没改）：
+      1. 删掉 gz-sim 插件（gz-sim-physics/user-commands/scene-broadcaster/
+         sensors-system）——Classic 由 gzserver 自己管物理与场景，雷达/相机
+         插件挂在机器人 URDF 的 <gazebo reference> 里，不需要 world 级插件。
+      2. <physics name="1ms" type="ignored"> 改成 Classic 的 <physics type="ode">，
+         步长仍为 1ms（轻车 0.443kg 用默认步长接触会抖）。
+      3. 删掉 overview_cam（那是 gz-sim 下 Wayland 截图用的相机传感器，
+         Classic 用 GUI 自带截图即可）。
+      4. 不再 include model://ground_plane，改用 campus.sdf 里的
+         surround_ground（顶面 z=-0.02）；否则会和场地底板顶面 z=0 共面、
+         整块场地 z-fighting。
+      5. 太阳改用 world 级 <light>，方向与 campus.sdf 一致。
+      6. 树冠由 <cone> 改成同尺寸 <cylinder>：Gazebo Classic 11 不支持 cone
+         几何（实测最小用例报 "Unknown geometry type"，整个 world 加载失败）。
+
+  ★ 坐标系：场地中心为原点，+X 向右，+Y 向上，**场地表面 z = 0**，范围 ±1.5 m。
+    标 [推断] 的项没有一手依据（规则正文没给），现场量到真值后改这里即可。
+
+  ★ 世界名必须和模型名不同：模型在 gazebo.launch 里叫 "tarkbot"，这里就不能再叫
+    "tarkbot"，否则 Gazebo Classic 解析不了这个模型——spawn_model 会卡 10s 后报
+    "spawn service timed out"（其实模型生成出来了），gz model -m tarkbot 报
+    "Unable to get info"，/gazebo/get_model_state 返回 success=False，最要命的是
+    在 GUI 里拖车没法整体移动：抓哪儿动哪儿，其余 link 留在原地，车看着就散架了。
+    改名后上述几条全部恢复正常（整车平移 2m，各 link 相对位置偏移 <0.5mm）。
+    世界名也不叫 "default"，所以 gz model 必须显式带 -w：gz model -w tarkbot_world -m tarkbot。
+  ============================================================================
+-->
+<sdf version="1.6">
+  <world name="tarkbot_world">
+
+    <!-- 整车才 0.443kg，轻车用默认步长接触容易抖，把步长收紧到 1ms。
+         实际由 launch 传给 gzserver 的 world 参数决定，这里写死一份，
+         也让直接 `gazebo tarkbot.world` 打开时行为一致。 -->
+    <physics type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_update_rate>1000</real_time_update_rate>
+    </physics>
+
+    <!-- 默认视角：从 -Y 侧斜俯视全场（rpy 由「相机在 (0,-2.2,3.2) 看向原点」反算）。
+         Classic 支持 world 里的 <gui><camera>，语法与 gz-sim 相同。 -->
+    <gui fullscreen="false">
+      <camera name="user_camera">
+        <pose>0 -2.2 3.2 0 0.969 1.5708</pose>
+        <view_controller>orbit</view_controller>
+        <projection_type>perspective</projection_type>
+      </camera>
+    </gui>
+
+    <!-- 与 campus.sdf 相同的平行光（方向 -0.35 0.30 -0.89） -->
+    <light name="sun" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 12 0 0 0</pose>
+      <diffuse>1.0 1.0 1.0 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.35 0.30 -0.89</direction>
+    </light>
+
+    <!-- ==================================================================
+         场外地面（别让场地悬空）
+         ================================================================== -->
+    <model name="surround_ground">
+      <static>true</static>
+      <link name="link">
+        <pose>0 0 -0.06 0 0 0</pose>
+        <visual name="v">
+          <geometry><box><size>12 12 0.08</size></box></geometry>
+          <material><ambient>0.18 0.18 0.20 1</ambient><diffuse>0.20 0.20 0.22 1</diffuse></material>
+        </visual>
+        <collision name="c"><geometry><box><size>12 12 0.08</size></box></geometry></collision>
+      </link>
+    </model>
+
+    <!-- ==================================================================
+         校园场地本体
+         ================================================================== -->
+    <model name="campus">
+      <static>true</static>
+
+      <!-- 底板 = 场地地面。顶面正好 z=0。3m x 3m
+           贴图：整张场地图（用户提供）铺满顶面，不平铺。
+           材质定义在 <tark_gazebo>/media/materials/scripts/tarkbot.material，
+           包根目录由 launch/gazebo.launch 加进 GAZEBO_RESOURCE_PATH。
+           ⚠ 直接 `gazebo tarkbot.world` 时若没设 GAZEBO_RESOURCE_PATH，
+             材质会找不到（底板显示为默认灰白）——
+             先 `export GAZEBO_RESOURCE_PATH=<tark_gazebo 包路径>:$GAZEBO_RESOURCE_PATH`。 -->
+      <link name="road_base">
+        <pose>0 0 -0.025 0 0 0</pose>
+        <visual name="v">
+          <geometry><box><size>3.000 3.000 0.050</size></box></geometry>
+          <material>
+            <script>
+              <uri>file://media/materials/scripts/tarkbot.material</uri>
+              <name>Tarkbot/FieldFloor</name>
+            </script>
+          </material>
+        </visual>
+        <collision name="c"><geometry><box><size>3.000 3.000 0.050</size></box></geometry></collision>
+      </link>
+
+      <!-- ⚠ 围板：规则「场地四周紧贴边缘，树立高度为 20cm 的围板」
+           做成 25mm 厚、200mm 高的墙，紧贴 ±1.5m 边缘。 -->
+      <link name="board_e">
+        <pose>1.4875 0 0.100 0 0 0</pose>
+        <visual name="v"><geometry><box><size>0.025 3.000 0.200</size></box></geometry>
+          <material><ambient>0.55 0.55 0.57 1</ambient><diffuse>0.62 0.62 0.64 1</diffuse></material></visual>
+        <collision name="c"><geometry><box><size>0.025 3.000 0.200</size></box></geometry></collision>
+      </link>
+      <link name="board_w">
+        <pose>-1.4875 0 0.100 0 0 0</pose>
+        <visual name="v"><geometry><box><size>0.025 3.000 0.200</size></box></geometry>
+          <material><ambient>0.55 0.55 0.57 1</ambient><diffuse>0.62 0.62 0.64 1</diffuse></material></visual>
+        <collision name="c"><geometry><box><size>0.025 3.000 0.200</size></box></geometry></collision>
+      </link>
+      <link name="board_n">
+        <pose>0 1.4875 0.100 0 0 0</pose>
+        <visual name="v"><geometry><box><size>2.950 0.025 0.200</size></box></geometry>
+          <material><ambient>0.55 0.55 0.57 1</ambient><diffuse>0.62 0.62 0.64 1</diffuse></material></visual>
+        <collision name="c"><geometry><box><size>2.950 0.025 0.200</size></box></geometry></collision>
+      </link>
+      <link name="board_s">
+        <pose>0 -1.4875 0.100 0 0 0</pose>
+        <visual name="v"><geometry><box><size>2.950 0.025 0.200</size></box></geometry>
+          <material><ambient>0.55 0.55 0.57 1</ambient><diffuse>0.62 0.62 0.64 1</diffuse></material></visual>
+        <collision name="c"><geometry><box><size>2.950 0.025 0.200</size></box></geometry></collision>
+      </link>
+      <!-- ============ 斜坡（上坡下坡）============
+           规则：「道路中会出现一块如图 4 所示的上坡下坡的特殊地形」
+           ⚠ 规则正文**没给坡度/高度/尺寸**，图上也只有"斜坡"二字 ⇒ 全为 [推断]。
+           放在内部十字路的北臂上（实测该臂 x∈[-0.040,+0.442]，取宽 0.40）：
+             0.90m 长（沿 y）、0.40m 宽、最高 0.05m
+             三段：上坡板(pitch +9.5°) + 平台 + 下坡板(pitch -9.5°)
+
+             ⚠⚠ 2026-10-12 修正：原来三段 y = 0.45 / 0.69 / 0.93，下坡段北端
+              伸到 y = +1.080，而外环车道的车体下缘在 y ≈ +1.05 ⇒ **斜坡越界
+              侵入了车道**。实测后果：车沿北环东行到 x∈[0,0.4] 时撞在斜坡
+              下坡段的西北角上被项死——车轮空转（gz 里程计显示 0.14 m/s），
+              车体却纹丝不动（dynamic_pose 两次采样只差 2e-7 m），
+              任务卡死在第 34 个点（★C 图书馆）不再前进。
+             现**整体南移 0.15**，三段 y = 0.30 / 0.54 / 0.78 ⇒ 北端 +0.930，
+              完全落在绿化带内（北界 +0.997），距车体下缘 36 mm。
+              长度/坡度/宽度均未改。 -->
+      <link name="ramp_up">
+        <pose>0.201 0.300 0.017 0.165 0 0</pose>
+        <visual name="v"><geometry><box><size>0.400 0.300 0.030</size></box></geometry>
+          <material><ambient>0.32 0.32 0.34 1</ambient><diffuse>0.40 0.40 0.42 1</diffuse></material></visual>
+        <collision name="c"><geometry><box><size>0.400 0.300 0.030</size></box></geometry></collision>
+      </link>
+      <link name="ramp_top">
+        <pose>0.201 0.540 0.030 0 0 0</pose>
+        <visual name="v"><geometry><box><size>0.400 0.200 0.050</size></box></geometry>
+          <material><ambient>0.32 0.32 0.34 1</ambient><diffuse>0.40 0.40 0.42 1</diffuse></material></visual>
+        <collision name="c"><geometry><box><size>0.400 0.300 0.050</size></box></geometry></collision>
+      </link>
+      <link name="ramp_down">
+        <pose>0.201 0.780 0.017 -0.165 0 0</pose>
+        <visual name="v"><geometry><box><size>0.400 0.300 0.030</size></box></geometry>
+          <material><ambient>0.32 0.32 0.34 1</ambient><diffuse>0.40 0.40 0.42 1</diffuse></material></visual>
+        <collision name="c"><geometry><box><size>0.400 0.300 0.030</size></box></geometry></collision>
+      </link>
+    </model>
+
+
+
+    <!-- ==================================================================
+         红绿灯
+         规则：「红灯亮 35 秒后变黄灯 3 秒后变成绿灯，绿灯 35 秒再变回红灯循环变化，
+                伴有滴滴声」；「闯红灯一次扣 5 分」
+         ⚠ **规则没给红绿灯在场上的位置**（只给了灯本身的示意图）⇒ 位置为 [推断]。
+            放在 (−0.85, +0.94)：教学楼绿化带北片内、顶环道旁边，
+            机器人沿顶环从左上角开到教学楼红点的途中一定会经过它
+            （任务节点的路线里用 light_x/light_y 参数对齐，两处必须一致）。
+            按用户要求，标杆**不设 collision**：不参与物理碰撞；
+            Gazebo 的 ray sensor 只与 collision 求交，所以雷达也扫不到它。
+            模型只保留视觉，灯珠时序动画仍由下方世界插件负责。
+         灯珠的亮/灭：campus.sdf 里由 gz-sim 的 visual_config 服务改材质。
+         Gazebo Classic **没有** SetVisualProperties 服务（只有给灯源用的
+         SetLightProperties），改视觉材质只能走 ~/visual 上的 gazebo::msgs::Visual。
+         自带的 libLedPlugin.so 在本 world 上会崩（内部解引用空 Link），
+         所以由本文件末尾的 tarkbot_scene_anim 世界插件自己发消息实现，
+         时序与上面的规则一致，见 src/tarkbot_scene_anim.cpp。
+         ================================================================== -->
+    <model name="ped1">
+      <static>true</static>
+      <pose>0.200 1.340 0 0 0 -1.5708</pose>
+      <link name="body">
+      <visual name="head"><pose>0 0 0.150 0 0 0</pose><geometry><sphere><radius>0.018</radius></sphere></geometry>
+      <material><ambient>0.85 0.68 0.55 1</ambient><diffuse>0.92 0.75 0.62 1</diffuse></material></visual>
+      <visual name="body"><pose>0 0 0.100 0 0 0</pose><geometry><cylinder><radius>0.022</radius><length>0.090</length></cylinder></geometry>
+      <material><ambient>0.15 0.25 0.60 1</ambient><diffuse>0.20 0.34 0.78 1</diffuse></material></visual>
+      <visual name="leg_l"><pose>0 0.012 0.035 0 0 0</pose><geometry><box><size>0.016 0.016 0.070</size></box></geometry>
+      <material><ambient>0.12 0.12 0.15 1</ambient><diffuse>0.18 0.18 0.22 1</diffuse></material></visual>
+      <visual name="leg_r"><pose>0 -0.012 0.035 0 0 0</pose><geometry><box><size>0.016 0.016 0.070</size></box></geometry>
+      <material><ambient>0.12 0.12 0.15 1</ambient><diffuse>0.18 0.18 0.22 1</diffuse></material></visual>
+      </link>
+    </model>
+    
+
+    <model name="traffic_light">
+      <static>true</static>
+      <pose>-0.850 0.940 0 0 0 0</pose>
+      <link name="pole">
+        <pose>0 0 0.250 0 0 0</pose>
+        <visual name="v"><geometry><cylinder><radius>0.020</radius><length>0.500</length></cylinder></geometry>
+          <material><ambient>0.30 0.30 0.32 1</ambient><diffuse>0.35 0.35 0.38 1</diffuse></material></visual>
+        <!-- 无 collision：按用户要求取消红绿灯碰撞体积（见上方红绿灯注释）。 -->
+      </link>
+      <!-- 灯箱：在 Y 方向做薄（50mm），灯珠球径 76mm > 50mm
+           ⇒ 灯珠会从 ±Y 两面都凸出来，从任何一侧都能看见。
+           （踩过的坑：原先灯珠放在 +Y 侧、球径只有 44mm，
+             结果被灯箱完全挡住 —— 从相机看过去一个灯都看不到。） -->
+      <link name="housing">
+        <pose>0 0 0.540 0 0 0</pose>
+        <visual name="v"><geometry><box><size>0.070 0.050 0.240</size></box></geometry>
+          <material><ambient>0.10 0.10 0.10 1</ambient><diffuse>0.14 0.14 0.14 1</diffuse></material></visual>
+      </link>
+      <!-- 灯号从上到下：红 / 黄 / 绿。初始状态 = 红灯亮 -->
+      <link name="lamp_red">
+        <pose>0 0 0.615 0 0 0</pose>
+        <visual name="v"><geometry><sphere><radius>0.038</radius></sphere></geometry>
+          <material><ambient>0.80 0.05 0.05 1</ambient><diffuse>0.95 0.10 0.10 1</diffuse>
+                    <emissive>0.60 0.02 0.02 1</emissive></material></visual>
+      </link>
+      <link name="lamp_yellow">
+        <pose>0 0 0.540 0 0 0</pose>
+        <visual name="v"><geometry><sphere><radius>0.038</radius></sphere></geometry>
+          <material><ambient>0.07 0.06 0.02 1</ambient><diffuse>0.09 0.08 0.03 1</diffuse>
+                    <emissive>0 0 0 1</emissive></material></visual>
+      </link>
+      <link name="lamp_green">
+        <pose>0 0 0.465 0 0 0</pose>
+        <visual name="v"><geometry><sphere><radius>0.038</radius></sphere></geometry>
+          <material><ambient>0.02 0.07 0.03 1</ambient><diffuse>0.03 0.09 0.04 1</diffuse>
+                    <emissive>0 0 0 1</emissive></material></visual>
+      </link>
+    </model>
+
+    <!-- ==================================================================
+         场景动画：红绿灯时序 + 行人沿斑马线往返
+         实现见 src/tarkbot_scene_anim.cpp（世界插件 libtarkbot_scene_anim.so）。
+         ================================================================== -->
+    <plugin name="tarkbot_scene_anim" filename="libtarkbot_scene_anim.so">
+
+      <!-- 红绿灯模型名与三个灯珠 link 名必须和上面的 traffic_light 一致。
+           时序按规则：红灯 35s -> 黄灯 3s -> 绿灯 35s -> 红灯，循环。 -->
+      <traffic_light_model>traffic_light</traffic_light_model>
+      <red_duration>35</red_duration>
+      <yellow_duration>3</yellow_duration>
+      <green_duration>35</green_duration>
+
+      <!-- 行人：沿斑马线往返，到达两端各静止 10s。
+           端点取在白条外沿 20mm 处（四处白条的实测范围见上面的 cw_*）：
+             cw_n / cw_s 白条 y∈[±1.00, ±1.30]，行人沿 y 走；
+             cw_w / cw_e 白条 x∈[±1.00, ±1.30]，行人沿 x 走。
+           走行速度 0.12 m/s：本场地是 1:10 缩比（行人高 0.168m），
+           真人 1.2 m/s 缩比后就是 0.12 m/s。单程 0.34m 约 2.8s。
+           phase 默认 0，四个行人是同步的；改这个值可以错开出发时刻。 -->
+      <pedestrian>
+        <model>ped1</model>
+        <start_x>0.200</start_x><start_y>1.320</start_y>
+        <end_x>0.200</end_x><end_y>0.980</end_y>
+        <dwell>10</dwell><speed>0.12</speed>
+      </pedestrian>
+      
+    </plugin>
+
+  </world>
+</sdf>

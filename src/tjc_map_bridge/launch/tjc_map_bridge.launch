@@ -1,0 +1,20 @@
+<launch>
+  <arg name="port" default="/dev/tjc_screen" />
+  <arg name="map_frame" default="map" />
+  <arg name="target_frame" default="base_footprint" />
+  <arg name="amcl_pose_topic" default="/amcl_pose" />
+
+  <node pkg="tjc_map_bridge"
+        type="tjc_map_bridge_node.py"
+        name="tjc_map_bridge"
+        output="screen">
+    <rosparam command="load"
+              file="$(find tjc_map_bridge)/config/tjc_map_bridge.yaml" />
+    <param name="port" value="$(arg port)" />
+    <param name="map_frame" value="$(arg map_frame)" />
+    <param name="target_frame" value="$(arg target_frame)" />
+    <param name="amcl_pose_topic" value="$(arg amcl_pose_topic)" />
+  </node>
+</launch>
+
+

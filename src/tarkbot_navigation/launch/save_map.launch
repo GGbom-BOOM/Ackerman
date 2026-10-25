@@ -1,0 +1,25 @@
+<!--
+  把当前 /map 保存成 .pgm + .yaml。
+
+  map_saver 保存一次就退出，所以必须在 gmapping 还活着、地图已经建好的
+  时候运行。默认写到本包的 maps/ 目录，文件名用 tarkbot_map_slam，
+  避免覆盖导航默认使用的静态地图 tarkbot_map：
+
+    roslaunch tarkbot_navigation save_map.launch
+      -> maps/tarkbot_map_slam.pgm
+         maps/tarkbot_map_slam.yaml
+
+  换名字/换位置（路径不带扩展名）：
+    roslaunch tarkbot_navigation save_map.launch map_name:=/home/hh/my_map
+
+  注意：生成的 yaml 里 image 写的是绝对路径，地图文件搬家后要改这一行。
+-->
+<launch>
+  <arg name="map_name"  default="$(find tarkbot_navigation)/maps/tarkbot_map_slam" />
+  <arg name="map_topic" default="/map" />
+
+  <node pkg="map_server" type="map_saver" name="map_saver" output="screen"
+        args="-f $(arg map_name)">
+    <remap from="map" to="$(arg map_topic)" />
+  </node>
+</launch>

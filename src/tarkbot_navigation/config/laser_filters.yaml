@@ -1,0 +1,24 @@
+# /scan 的预处理滤波链。
+#
+# 实测依据（tark_gazebo 仿真，车静止在原点，连采 30 帧）：
+#   自碰只出现在后向 ±160° 附近，每个扇区约 3°，距离恒为 0.120~0.122 m
+#   （正好是雷达 range_min，说明射线打在车体/自身几何上，被钳到最小值）。
+#   其余角度没有近距离回波。
+#
+# 车体 footprint 的外接圆半径：
+#   sqrt(0.115² + 0.094²) ≈ 0.1485 m
+# 所以 0.15 m 以内的回波一定在车体内部，不可能是有效障碍物。
+# 这里用距离下限直接清掉，既覆盖了实测的两段自碰，也不会像角度遮罩那样
+# 在后向留下永久盲区。
+#
+# 结果写入 /scan_filtered，导航代价地图订阅它；/scan 保留原始数据便于调试。
+
+scan_filter_chain:
+  - name: remove_robot_body_returns
+    type: laser_filters/LaserScanRangeFilter
+    params:
+      use_message_range_limits: false
+      lower_threshold: 0.15          # m，略大于 footprint 外接圆半径 0.1485
+      upper_threshold: 8.0           # m，与仿真雷达 range_max 一致
+      lower_replacement_value: .inf  # 置为 inf，costmap 视为无回波
+      upper_replacement_value: .inf

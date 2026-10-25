@@ -1,0 +1,69 @@
+<launch>
+
+    <!-- 标签 -->
+
+    <arg name="robot_port"     default="/dev/ttyUSB0"/>  
+
+    <arg name="base_frame"     default="base_footprint"/>  
+    <arg name="odom_frame"     default="odom"/>  
+    <arg name="imu_frame"      default="imu_link"/>  
+    <arg name="odom_topic"     default="odom"/>  
+    <arg name="imu_topic"      default="imu"/>  
+    <arg name="battery_topic"  default="bat_vol"/>  
+    <arg name="cmd_vel_topic"  default="cmd_vel"/>  
+    
+    <!-- 是否发布里程计坐标变换 -->
+    <arg name="pub_odom_tf"    default="true"/>
+
+    <!-- 阿克曼底盘参数，默认值参考R5系列阿克曼底盘用户手册 -->
+    <arg name="wheelbase"           default="0.15"/>   <!-- 轴距H，单位m -->
+    <arg name="track"               default="0.16"/>   <!-- 轮距W，单位m -->
+    <arg name="max_linear_speed"    default="1.2"/>    <!-- 底盘最大速度，单位m/s -->
+    <arg name="max_steering_angle"  default="30.0"/>   <!-- 前轮最大转角，单位deg -->
+    <arg name="min_turning_radius"  default="0.55"/>   <!-- 最小转弯半径，单位m -->
+    <arg name="enforce_ackermann_limits" default="true"/>  <!-- 是否在ROS端进行阿克曼限幅，下位机已限幅时可关闭 -->
+
+    <!-- 舵机标定参数(S620F-180舵机，行程180°，脉宽500~2500us)，用于打印转向标定参考信息 -->
+    <arg name="servo_center_us"     default="1500.0"/> <!-- 舵机中位脉宽，单位us -->
+    <arg name="servo_pwm_min_us"    default="500.0"/>  <!-- 舵机最小脉宽，单位us -->
+    <arg name="servo_pwm_max_us"    default="2500.0"/> <!-- 舵机最大脉宽，单位us -->
+    <arg name="servo_angle_range"   default="180.0"/>  <!-- 舵机行程，单位deg -->
+    <arg name="servo_center_trim"   default="0.0"/>    <!-- 舵机中位标定偏置，单位deg -->
+
+    <!-- 启动机器人底盘驱动节点 -->
+    <node name="tarkbot_robot" pkg="tarkbot_robot" type="tarkbot_robot" output="screen" respawn="false">
+        <!-- 机器人坐标frame -->
+        <param name="base_frame"        value="$(arg base_frame)"/> 
+        <param name="odom_frame"        value="$(arg odom_frame)"/>     
+        <param name="imu_frame"         value="$(arg imu_frame)"/>   
+
+        <!-- 发布的话题 -->
+        <param name="odom_topic"        value="$(arg odom_topic)"/> 
+        <param name="imu_topic"         value="$(arg imu_topic)"/> 
+        <param name="battery_topic"     value="$(arg battery_topic)"/> 
+
+        <!-- 订阅的话题 -->
+        <param name="cmd_vel_topic"     value="$(arg cmd_vel_topic)"/> 
+
+        <!-- 机器人配置参数 -->
+        <param name="robot_port"        value="$(arg robot_port)"/>
+        <param name="robot_port_baud"   value="230400"/>
+        <param name="pub_odom_tf"       value="$(arg pub_odom_tf)"/>
+
+        <!-- 阿克曼底盘参数 -->
+        <param name="wheelbase"         value="$(arg wheelbase)"/>
+        <param name="track"             value="$(arg track)"/>
+        <param name="max_linear_speed"  value="$(arg max_linear_speed)"/>
+        <param name="max_steering_angle" value="$(arg max_steering_angle)"/>
+        <param name="min_turning_radius" value="$(arg min_turning_radius)"/>
+        <param name="enforce_ackermann_limits" value="$(arg enforce_ackermann_limits)"/>
+
+        <!-- 舵机标定参数 -->
+        <param name="servo_center_us"   value="$(arg servo_center_us)"/>
+        <param name="servo_pwm_min_us"  value="$(arg servo_pwm_min_us)"/>
+        <param name="servo_pwm_max_us"  value="$(arg servo_pwm_max_us)"/>
+        <param name="servo_angle_range" value="$(arg servo_angle_range)"/>
+        <param name="servo_center_trim" value="$(arg servo_center_trim)"/>
+
+        </node>
+</launch>

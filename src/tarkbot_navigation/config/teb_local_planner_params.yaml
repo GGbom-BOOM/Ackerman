@@ -1,0 +1,140 @@
+# 基线：linorobot/linorobot (BSD-2-Clause)
+#   https://github.com/linorobot/linorobot/blob/master/param/navigation/base_local_planner_ackermann_params.yaml
+# 以及 TEB 官方阿克曼示例：
+#   https://github.com/rst-tu-dortmund/teb_local_planner_tutorials/blob/master/cfg/carlike/teb_local_planner_params.yaml
+# Copyright (c) 2017, linorobot
+#
+# Tarkbot 适配（重要）：
+#   1. cmd_angle_instead_rotvel 必须为 False！
+#      tarkbot_robot 驱动的 cmd_vel 约定是 angular.z = 目标角速度 ω(rad/s)，
+#      由下位机/仿真 MCU 用 β=atan(H·ω/v) 解算前轮转角。
+#      linorobot 底盘吃的是“转角”，所以上游写的是 True，直接抄会差一个量纲。
+#   2. wheelbase = 0.15 m、min_turning_radius = 0.55 m，
+#      与 tarkbot_robot/launch/robot.launch 的默认参数一致
+#      （0.15 / tan(15°) ≈ 0.56，和 URDF 前轮 ±15° 限位也对得上）。
+#   3. footprint_model 用 polygon，顶点直接取 URDF 实测外形。
+
+TebLocalPlannerROS:
+
+  odom_topic: odom
+  map_frame: map
+
+  # Trajectory
+  teb_autosize: True
+  dt_ref: 0.3
+  dt_hysteresis: 0.1
+  max_samples: 500
+  global_plan_overwrite_orientation: True
+  allow_init_with_backwards_motion: True
+  # 贴全局路径：lookahead 从 2.0 收到 1.2，TEB 只对眼前一小段负责，
+  # 没有足够余量去“抄近道”平滑拐角。别小于 ~0.8，否则避障来不及、
+  # 轨迹会抖。
+  max_global_plan_lookahead_dist: 1.0
+  # 贴全局路径的核心开关：按 0.2 m 间隔从全局路径上提取 via-point，
+  # 优化时惩罚轨迹到它们的距离（负数=关闭，默认就是关闭的）。
+  global_plan_viapoint_sep: 0.4
+  # 必须为 True：按全局路径顺序使用 via-point。否则 TEB 把 via-point
+  # 当无序点集，可能跳点或来回穿越。
+  via_points_ordered: True
+  feasibility_check_no_poses: 2
+  publish_feedback: False
+
+  # Robot
+  # 底盘参数上限是 1.2 m/s，但先把导航速度压到 0.6 m/s 验证，
+  # 稳定后再按需抬到 0.8~1.0。
+  max_vel_x: 0.4
+  max_vel_x_backwards: 0.3
+  max_vel_theta: 1.0        # TEB 还会用 min_turning_radius 再约束 ω ≤ v/R_min
+  acc_lim_x: 0.8
+  acc_lim_theta: 1.0
+  max_vel_y: 0.0
+
+  # ********************** Ackermann ********************
+  cmd_angle_instead_rotvel: False   # 见文件头说明：Tarkbot 要的是角速度，不是转角
+  wheelbase: 0.15
+  min_turning_radius: 0.55
+  # ****************************************************
+
+  footprint_model:
+    type: "polygon"
+    vertices: [[-0.115, -0.094], [-0.115, 0.094], [0.115, 0.094], [0.115, -0.094]]
+
+  # GoalTolerance
+  # 阿克曼不能原地转，yaw 容差给得比差速车宽一点。
+  xy_goal_tolerance: 0.13
+  yaw_goal_tolerance: 0.15
+  free_goal_vel: False
+  complete_global_plan: True
+
+  # Obstacles
+  # 窄路关键参数，别再按开阔场地的 0.10~0.20 给。
+  # 校园道路净宽约 0.40 m（贴图黄线内沿实测 275~277 px ≈ 0.403 m），
+  # TEB 的障碍点来自代价地图里的 253 栅格：
+  #   253 点离墙面约 0.05 m，车半宽 0.094 m，
+  #   要求中心离墙 = 0.05 + 0.094 + min_obstacle_dist。
+  # min_obstacle_dist = 0.10 时该值 0.244 m > 路的半宽 0.20 m，
+  # 即使车走正中间也必然 infeasible。
+  # 0.04 时要求 0.184 m，路的半宽 0.20 m，左右各剩约 1.6 cm；
+  # 这是 0.40 m 窄路下能走通的最小值，不要再加大。
+  min_obstacle_dist: 0.04
+  # 软约束范围，保持大于 min_obstacle_dist；窄路里它把轨迹往路中间拉。
+  inflation_dist: 0.25
+  include_costmap_obstacles: True
+  costmap_obstacles_behind_robot_dist: 0.3
+  obstacle_poses_affected: 15
+  dynamic_obstacle_inflation_dist: 0.25
+  include_dynamic_obstacles: False
+  costmap_converter_plugin: ""
+  costmap_converter_spin_thread: True
+  costmap_converter_rate: 5
+
+  # Optimization
+  no_inner_iterations: 5
+  no_outer_iterations: 4
+  optimization_activate: True
+  optimization_verbose: False
+  penalty_epsilon: 0.1
+  weight_max_vel_x: 2
+  weight_max_vel_theta: 1
+  weight_acc_lim_x: 1
+  weight_acc_lim_theta: 1
+  # 非完整约束（不能横移）权重保持很高
+  weight_kinematics_nh: 1000
+  # 阿克曼：更强调“尽量向前开”和“不违反最小转弯半径”
+  weight_kinematics_forward_drive: 10
+  weight_kinematics_turning_radius: 10
+  weight_optimaltime: 5
+  # via-point 引力。默认只有 1，基本感觉不到；先给 5。
+  # 想更贴可以抬到 10~20，但不要接近 weight_obstacle(100)，
+  # 否则窄路里会为了压线去挤墙，日志里 "not feasible" 也会变多。
+  weight_viapoint: 18
+  weight_obstacle: 100
+  weight_inflation: 0.2
+  weight_dynamic_obstacle: 10
+  weight_adapt_factor: 2
+
+  # Homotopy Class Planner
+  # 小场地里关闭同伦类规划，减少 CPU 和不可预期的换道。
+  enable_homotopy_class_planning: False
+  enable_multithreading: True
+  simple_exploration: False
+  max_number_classes: 4
+  selection_cost_hysteresis: 1.0
+  selection_obst_cost_scale: 1.0
+  selection_alternative_time_cost: False
+  roadmap_graph_no_samples: 15
+  roadmap_graph_area_width: 5
+  h_signature_prescaler: 0.5
+  h_signature_threshold: 0.1
+  obstacle_keypoint_offset: 0.1
+  obstacle_heading_threshold: 0.45
+  visualize_hc_graph: False
+
+  # Recovery
+  shrink_horizon_backup: True
+  shrink_horizon_min_duration: 10
+  oscillation_recovery: True
+  oscillation_v_eps: 0.1
+  oscillation_omega_eps: 0.1
+  oscillation_recovery_min_duration: 10
+  oscillation_filter_duration: 10

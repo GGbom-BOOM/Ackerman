@@ -1,0 +1,712 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="generated_robot">
+  <!-- 里程计基座：tarkbot_robot 驱动发布的 TF 是 odom -> base_footprint，
+       这里补一个 base_footprint 作为模型根节点，方便与真机/Gazebo 的 TF 树对接。
+       base_link 已按 REP-103 摆正(+x 朝前)，故本关节不带旋转。 -->
+  <link name="base_footprint" />
+  <joint name="base_footprint_joint" type="fixed">
+    <!-- z 由 meshes/ 下的 STL 实测反算：轮径 66.36mm(半径 0.03318)。 -->
+    <origin xyz="0 0 0.01718" rpy="0 0 0" />
+    <parent link="base_footprint" />
+    <child link="base_link" />
+  </joint>
+  <link name="base_link">
+    <inertial>
+      <origin xyz="-0.022638929 -0.00021314615 0.021133011" rpy="0 0 0" />
+      <mass value="0.27310355" />
+      <inertia ixx="0.00036050588" iyy="0.0014827899" izz="0.0016932589" ixy="6.0068316e-06" ixz="4.5728861e-05" iyz="-4.842943e-07" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_003_solid_003.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_005_solid_005.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_006_solid_006.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_007_solid_007.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_008_solid_008.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_009_solid_009.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_010_solid_010.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_011_solid_011.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_012_solid_012.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_013_solid_013.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_014_solid_014.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_015_solid_015.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_016_solid_016.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_017_solid_017.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_018_solid_018.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_019_solid_019.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_020_solid_020.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_021_solid_021.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_026_solid_026.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_028_solid_028.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_032_solid_032.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_038_solid_038.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_039_solid_039.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_040_solid_040.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_041_solid_041.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_002_solid_002.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_030_solid_030.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_001_solid_001.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_004_solid_004.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_042_solid_042.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_003_solid_003.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_005_solid_005.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_006_solid_006.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_007_solid_007.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_008_solid_008.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_009_solid_009.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_010_solid_010.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_011_solid_011.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_012_solid_012.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_013_solid_013.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_014_solid_014.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_015_solid_015.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_016_solid_016.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_017_solid_017.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_018_solid_018.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_019_solid_019.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_020_solid_020.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_021_solid_021.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_026_solid_026.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_028_solid_028.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_032_solid_032.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_038_solid_038.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_039_solid_039.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_040_solid_040.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_041_solid_041.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_002_solid_002.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_030_solid_030.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_001_solid_001.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_004_solid_004.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_042_solid_042.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="back_left_wheel">
+    <inertial>
+      <origin xyz="-1.7867679e-06 1.584704e-06 -0.0031815868" rpy="0 0 0" />
+      <mass value="0.040722245" />
+      <inertia ixx="1.6840795e-05" iyy="1.6781135e-05" izz="2.8307961e-05" ixy="-3.236292e-09" ixz="-2.5138789e-10" iyz="9.5639237e-10" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.035 0.018 -0.0285" rpy="0 1.5707963 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_031_solid_031.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.035 0.018 -0.0285" rpy="0 1.5707963 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_033_solid_033.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="-0.035 0.018 -0.0285" rpy="0 1.5707963 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_031_solid_031.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.035 0.018 -0.0285" rpy="0 1.5707963 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_033_solid_033.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="back_right_wheel">
+    <inertial>
+      <origin xyz="1.7877476e-06 1.585092e-06 0.0031815843" rpy="0 0 0" />
+      <mass value="0.04072226" />
+      <inertia ixx="1.68408e-05" iyy="1.678114e-05" izz="2.8307971e-05" ixy="3.2363718e-09" ixz="-2.5151225e-10" iyz="-9.5637697e-10" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.035 0.018 0.1405" rpy="0 1.5707963 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_029_solid_029.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.035 0.018 0.1405" rpy="0 1.5707963 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_027_solid_027.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="-0.035 0.018 0.1405" rpy="0 1.5707963 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_029_solid_029.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.035 0.018 0.1405" rpy="0 1.5707963 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_027_solid_027.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="front_connect">
+    <inertial>
+      <origin xyz="-0.0115 -0.025988061 0.014084748" rpy="0 0 0" />
+      <mass value="0.0070918635" />
+      <inertia ixx="1.4405849e-06" iyy="1.6106517e-05" izz="1.730127e-05" ixy="-4.0748845e-14" ixz="0" iyz="-1.0393096e-07" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.0675 -0.196 -0.002" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_043_solid_043.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.0675 -0.196 -0.002" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_025_solid_025.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.0675 -0.196 -0.002" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_023_solid_023.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.0675 -0.196 -0.002" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_022_solid_022.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.0675 -0.196 -0.002" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_024_solid_024.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="-0.0675 -0.196 -0.002" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_043_solid_043.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.0675 -0.196 -0.002" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_025_solid_025.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.0675 -0.196 -0.002" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_023_solid_023.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.0675 -0.196 -0.002" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_022_solid_022.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.0675 -0.196 -0.002" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_024_solid_024.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="front_left_wheel">
+    <inertial>
+      <origin xyz="2.4186645e-06 -6.7433031e-08 -0.0031815871" rpy="0 0 0" />
+      <mass value="0.040722246" />
+      <inertia ixx="1.6787676e-05" iyy="1.6834254e-05" izz="2.8307962e-05" ixy="1.8904869e-08" ixz="8.2731445e-10" iyz="5.1793738e-10" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.183 0.017 -0.0282" rpy="0 1.5707963 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_036_solid_036.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.183 0.017 -0.0282" rpy="0 1.5707963 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_035_solid_035.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="-0.183 0.017 -0.0282" rpy="0 1.5707963 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_036_solid_036.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.183 0.017 -0.0282" rpy="0 1.5707963 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_035_solid_035.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="front_right_wheel">
+    <inertial>
+      <origin xyz="1.488456e-06 2.5656001e-06 0.0031815873" rpy="0 0 0" />
+      <mass value="0.040722248" />
+      <inertia ixx="1.6780814e-05" iyy="1.6841116e-05" izz="2.8307962e-05" ixy="-6.6180723e-10" ixz="-2.8107706e-10" iyz="-5.8193894e-10" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.183 0.017 0.1402" rpy="0 1.5707963 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_034_solid_034.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.183 0.017 0.1402" rpy="0 1.5707963 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_037_solid_037.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="-0.183 0.017 0.1402" rpy="0 1.5707963 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_034_solid_034.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.183 0.017 0.1402" rpy="0 1.5707963 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_037_solid_037.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="back_left_wheel_joint" type="continuous">
+    <origin xyz="-0.08 0.0845 0.017" rpy="-1.5707963 0 0" />
+    <parent link="base_link" />
+    <child link="back_left_wheel" />
+    <axis xyz="0 0 1" />
+    <limit effort="10" velocity="5" />
+  </joint>
+  <joint name="back_right_wheel_joint" type="continuous">
+    <origin xyz="-0.08 -0.0845 0.017" rpy="-1.5707963 0 0" />
+    <parent link="base_link" />
+    <child link="back_right_wheel" />
+    <axis xyz="0 0 1" />
+    <limit effort="10" velocity="5" />
+  </joint>
+  <joint name="front_connect_joint" type="revolute">
+    <origin xyz="0.081 -0.0115 0.001" rpy="0 0 -1.5707963" />
+    <parent link="base_link" />
+    <child link="front_connect" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.26179939" upper="0.26179939" effort="10" velocity="5" />
+  </joint>
+  <joint name="front_left_wheel_joint" type="continuous">
+    <origin xyz="-0.0957 -0.013 0.015" rpy="-1.5707963 0 1.5707963" />
+    <parent link="front_connect" />
+    <child link="front_left_wheel" />
+    <axis xyz="0 0 1" />
+    <limit effort="10" velocity="5" />
+  </joint>
+  <joint name="front_right_wheel_joint" type="continuous">
+    <origin xyz="0.0727 -0.013 0.015" rpy="-1.5707963 0 1.5707963" />
+    <parent link="front_connect" />
+    <child link="front_right_wheel" />
+    <axis xyz="0 0 1" />
+    <limit effort="10" velocity="5" />
+  </joint>
+  <!-- ==================== 传感器：雷达 + 摄像头 ====================
+       这几个 link 是手工加上去的，不在 SolidWorks 模型里 —— 重跑
+       tools/cad_export_to_ros.py 生成 robot.urdf 时会被冲掉，要手工补回来
+       （Gazebo 那份还要同步，见 gazebo/tarkbot_gazebo.urdf）。
+
+       尺寸对着 meshes/ 实测的车顶平台定：车顶板(part_042)上表面在 base_link
+       的 z=0.048，x 向 ±0.115、y 向 ±0.056，正好是一块能放东西的平顶。
+
+       雷达做成"立柱 + 圆柱本体"两段：立柱是支撑连杆，长 0.04、底面仍贴车顶
+       0.048、顶面 0.088；本体厚 0.019，扫描面(= 传感器原点 = lidar_link 原点)
+       在 z=0.097，摄像头盒顶只到 0.063，留 34mm。这套布置的关键约束是扫描面
+       必须高于摄像头盒顶 —— 车顶前端那个摄像头正好落在雷达正前方的视线上，
+       扫描面低于盒顶的话，雷达正前方会永久缺一块；改任一处高度都回来核对。
+
+       摄像头只是个方盒（0.015×0.0225×0.015，底仍贴在车顶 0.048 上），镜头在
+       +x 那个面上；光学坐标系按 ROS 惯例单独挂一个
+       camera_optical_frame（z 朝前、x 朝右、y 朝下），图像消息的 frame_id 用它。
+
+       本文件只到模型为止：传感器驱动（<sensor> 与插件）挂在 Gazebo 那份
+       gazebo/tarkbot_gazebo.urdf 的同名 <gazebo reference> 里，/scan 与
+       /camera/image_raw 由它发出。
+       ============================================================== -->
+  <link name="lidar_support">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.008" />
+      <!-- 实心圆柱 m(3r²+L²)/12，L 0.02→0.04 后重算；izz 绕轴只跟 r 有关，不变 -->
+      <inertia ixx="1.1946667e-06" iyy="1.1946667e-06" izz="2.56e-07" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.008" length="0.04" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.008" length="0.04" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="lidar_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.17" />
+      <!-- 同上，雷达本体厚度减半后重算 -->
+      <inertia ixx="4.3364167e-05" iyy="4.3364167e-05" izz="7.65e-05" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.03" length="0.019" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.03" length="0.019" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="camera_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.05" />
+      <!-- 长方体 m(b²+c²)/12 等，三边减半后重算 -->
+      <inertia ixx="3.046875e-06" iyy="1.875e-06" izz="3.046875e-06" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.015 0.0225 0.015" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.015 0.0225 0.015" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="camera_optical_frame" />
+  <joint name="lidar_support_joint" type="fixed">
+    <!-- 杆长 0.02→0.04，原点上移同样的 0.01，杆底仍贴在车顶 0.048 上 -->
+    <origin xyz="0 0 0.068" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="lidar_support" />
+  </joint>
+  <joint name="lidar_joint" type="fixed">
+    <origin xyz="0 0 0.029" rpy="0 0 0" />
+    <parent link="lidar_support" />
+    <child link="lidar_link" />
+  </joint>
+  <joint name="camera_joint" type="fixed">
+    <!-- 盒子三边减半后 z 由 0.063 降到 0.0555，保持盒底仍贴在车顶 0.048 上 -->
+    <origin xyz="0.098 0 0.0555" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="camera_link" />
+  </joint>
+  <joint name="camera_optical_joint" type="fixed">
+    <!-- 镜头面在盒子 +x 面（x 半宽）上，盒宽减半后从 0.015 变 0.0075 -->
+    <origin xyz="0.0075 0 0" rpy="-1.5707963 0 -1.5707963" />
+    <parent link="camera_link" />
+    <child link="camera_optical_frame" />
+  </joint>
+</robot>

@@ -1,0 +1,21 @@
+# 基线：linorobot/linorobot (BSD-2-Clause)
+#   https://github.com/linorobot/linorobot/blob/master/param/navigation/global_costmap_params.yaml
+# Copyright (c) 2017, linorobot
+#
+# 与上游的区别：显式写 plugins 列表（Noetic 推荐写法），
+# 分辨率 0.05 m，未知区域保持未知，供 GlobalPlanner 的 allow_unknown 判断。
+
+global_costmap:
+  global_frame: map
+  robot_base_frame: base_footprint
+  update_frequency: 2.0
+  publish_frequency: 1.0
+  transform_tolerance: 0.5
+  resolution: 0.05
+  rolling_window: false
+  track_unknown_space: true
+
+  plugins:
+    - {name: static_layer,   type: "costmap_2d::StaticLayer"}
+    - {name: obstacle_layer, type: "costmap_2d::ObstacleLayer"}
+    - {name: inflation_layer, type: "costmap_2d::InflationLayer"}

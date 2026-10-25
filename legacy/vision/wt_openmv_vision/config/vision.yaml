@@ -1,0 +1,57 @@
+# Private parameters for wt_openmv_vision (person reference gate only).
+serial_port: /dev/ttyACM0
+baudrate: 115200
+serial_timeout: 2.0
+serial_dtr: false
+serial_startup_delay: 0.2
+camera_bootstrap: true
+camera_bootstrap_delay: 6.0
+
+model_path: models/yolov8n_320.onnx
+input_size: 320
+conf_threshold: 0.35
+iou_threshold: 0.45
+onnx_threads: 4
+
+# The confirmed runtime target is the bright phone screen, so the dedicated
+# screen detector is primary and YOLO person detection is disabled.
+use_phone_screen_detector: true
+detect_yolo_person: false
+
+phone_screen_roi: [0.15, 0.25, 0.70, 0.70]
+phone_screen_min_area_ratio: 0.012
+phone_screen_min_aspect: 1.25
+phone_screen_max_aspect: 3.50
+phone_screen_min_brightness: 90
+phone_screen_thresholds: [80, 100, 120, 140, 160, 180, 200]
+
+# Optional YOLO person settings, unused while detect_yolo_person is false.
+person_class_id: 0
+person_conf_threshold: 0.28
+
+# Optional lower-frame second pass for distant YOLO person detection.
+person_crop_fallback: false
+person_crop_conf_threshold: 0.24
+person_crop_roi: [0.00, 0.25, 1.00, 0.75]
+
+# ----- Calibrated early-stop reference box --------------------------------
+# Filled from the photo taken with the target at the chosen safe distance.
+# Format is normalised [x, y, width, height] in the 240x320 camera image.
+person_gate_configured: false
+person_safe_box: [0.387500, 0.456250, 0.245833, 0.384375]
+# 0.98 = stop at 98% of the calibrated height (small safety margin).
+person_safe_height_scale: 0.98
+# Allow small image-coordinate jitter around the calibrated bottom edge.
+person_safe_bottom_tolerance: 0.05
+# Half-width of the horizontal band around the calibrated centre (1.0 = full width).
+person_gate_center_band: 1.0
+
+person_track_min_iou: 0.05
+person_track_max_center_distance: 0.30
+person_track_max_age_sec: 0.80
+
+publish_debug: true
+debug_jpeg_quality: 70
+status_period: 1.0
+frame_id: openmv_link
+reconnect_delay: 1.0

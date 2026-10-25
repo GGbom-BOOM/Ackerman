@@ -1,0 +1,50 @@
+<!--
+  Tarkbot 阿克曼 move_base 启动文件（只启动 move_base，不含定位和地图）。
+
+  前置条件：
+    1. 底盘驱动已启动：/odom、odom -> base_footprint TF、/scan
+       仿真时用 tark_gazebo/launch/gazebo.launch
+    2. 定位已启动：jie_ware 的 lidar_loc 或其它定位源发布 map -> odom TF
+    3. 地图已加载：map_server 提供 /map（lidar_loc 也需要）
+    4. 已安装 TEB：sudo apt install ros-noetic-teb-local-planner
+
+  本文件默认会顺带启动 /scan -> /scan_filtered 的滤波节点
+  （见 config/laser_filters.yaml）。如果外部已经起了滤波，用
+  start_scan_filter:=false 关掉，避免节点重名。
+
+  运行：
+    roslaunch tarkbot_navigation move_base.launch
+-->
+<launch>
+  <arg name="start_scan_filter" default="true" />
+  <arg name="input_scan_topic"  default="/scan" />
+  <arg name="output_scan_topic" default="/scan_filtered" />
+  <!-- move_base 只在启动时等一次 map -> base_footprint，等不到会一直卡在
+       "two or more unconnected trees"。给它一点启动延时，确保 map_server、
+       lidar_loc、Gazebo 的 odom TF 都已经就绪。 -->
+  <arg name="startup_delay" default="3.0" />
+
+  <include if="$(arg start_scan_filter)"
+           file="$(find tarkbot_navigation)/launch/scan_filter.launch">
+    <arg name="input_topic"  value="$(arg input_scan_topic)" />
+    <arg name="output_topic" value="$(arg output_scan_topic)" />
+  </include>
+
+  <node pkg="move_base" type="move_base" respawn="false" name="move_base" output="screen"
+        launch-prefix="bash -c 'sleep $(arg startup_delay); $0 $@'">
+    <!-- 代价地图公共参数：footprint / 传感器 / 膨胀 -->
+    <rosparam file="$(find tarkbot_navigation)/config/costmap_common_params.yaml" command="load" ns="global_costmap" />
+    <rosparam file="$(find tarkbot_navigation)/config/costmap_common_params.yaml" command="load" ns="local_costmap" />
+
+    <!-- 全局 / 局部代价地图 -->
+    <rosparam file="$(find tarkbot_navigation)/config/global_costmap_params.yaml" command="load" />
+    <rosparam file="$(find tarkbot_navigation)/config/local_costmap_params.yaml" command="load" />
+
+    <!-- 全局规划器 / 局部规划器 -->
+    <rosparam file="$(find tarkbot_navigation)/config/global_planner_params.yaml" command="load" />
+    <rosparam file="$(find tarkbot_navigation)/config/teb_local_planner_params.yaml" command="load" />
+
+    <!-- move_base 自身参数（含阿克曼必须的 clearing_rotation_allowed: false） -->
+    <rosparam file="$(find tarkbot_navigation)/config/move_base_params.yaml" command="load" />
+  </node>
+</launch>

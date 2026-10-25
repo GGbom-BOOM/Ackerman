@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>tarkbot_gazebo</name>
+  <version>0.1.0</version>
+  <description>
+    小车模型包：URDF（robot.urdf）、网格（meshes/）、仿真用描述（gazebo/）、
+    纯 RViz 显示（tarkbot_model/launch/model.launch）。
+    仿真的世界/控制器配置/上位机脚本在 tark_gazebo 包里，那边依赖本包。
+  </description>
+
+  <maintainer email="hh@todo.todo">hh</maintainer>
+  <license>TODO</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <!-- model.launch 用到：关节状态滑块 -> TF -> RViz -->
+  <exec_depend>joint_state_publisher_gui</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>rviz</exec_depend>
+</package>

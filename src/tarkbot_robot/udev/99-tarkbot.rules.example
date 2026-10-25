@@ -1,0 +1,32 @@
+# TarkBot R5 真机串口固定名（示例，不能直接生效）
+#
+# 用法见同目录 README.md：
+#   sudo cp 99-tarkbot.rules.example /etc/udev/rules.d/99-tarkbot.rules
+#   sudo nano /etc/udev/rules.d/99-tarkbot.rules     # 替换下面的占位符
+#   sudo udevadm control --reload-rules
+#   sudo udevadm trigger
+#
+# 占位符从下面命令的输出里取（设备名按实际 ttyUSB* 改）：
+#   udevadm info -a -n /dev/ttyUSB0 | grep -E 'idVendor|idProduct|serial|KERNELS'
+#
+# 三个条件至少填一个，能同时填 idVendor/idProduct/serial 最稳。
+# 底盘和雷达到底用哪条，取决于两颗转接芯片的 VID/PID 是否相同：
+#   - 不同：各自写 VID/PID 即可
+#   - 相同：必须加 ATTRS{serial}；没有序列号就改用 KERNELS 绑 USB 口
+#
+# 注意：
+#   - ATTRS{serial} 要写在 ATTRS{idVendor}/ATTRS{idProduct} 后面，
+#     udev 会沿着父设备向上匹配，顺序不影响语义，但别写错成 ATTR{serial}
+#     （那是 tty 设备自身的属性，通常不存在）。
+#   - KERNELS 匹配的是当前设备在 sysfs 里的名字，形如 "1-1.2"。
+#     换 USB 口后要重新查。注释掉的行是这种写法。
+
+# 下位机 OpenCTR B20 -> /dev/tarkbot_base
+SUBSYSTEM=="tty", ATTRS{idVendor}=="VID_BASE", ATTRS{idProduct}=="PID_BASE", ATTRS{serial}=="SERIAL_BASE", SYMLINK+="tarkbot_base", MODE="0660", GROUP="dialout"
+# 没有序列号时改用端口路径：
+#SUBSYSTEM=="tty", KERNELS=="1-1.2", SYMLINK+="tarkbot_base", MODE="0660", GROUP="dialout"
+
+# RPLidar C1 -> /dev/rplidar
+SUBSYSTEM=="tty", ATTRS{idVendor}=="VID_LIDAR", ATTRS{idProduct}=="PID_LIDAR", ATTRS{serial}=="SERIAL_LIDAR", SYMLINK+="rplidar", MODE="0660", GROUP="dialout"
+# 没有序列号时改用端口路径：
+#SUBSYSTEM=="tty", KERNELS=="1-1.3", SYMLINK+="rplidar", MODE="0660", GROUP="dialout"

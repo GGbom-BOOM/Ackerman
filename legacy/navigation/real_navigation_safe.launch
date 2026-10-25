@@ -1,0 +1,40 @@
+<launch>
+  <arg name="map"/>
+  <arg name="robot_port" default="/dev/tarkbot_base"/>
+  <arg name="lidar_port" default="/dev/rplidar"/>
+  <arg name="start_lidar" default="true"/>
+  <arg name="camera_port" default="/dev/ttyACM0"/>
+  <arg name="publish_vision_debug" default="false"/>
+  <arg name="start_vision" default="true"/>
+  <arg name="start_safety" default="true"/>
+  <arg name="startup_delay" default="8.0"/>
+  <arg name="start_vision_view" default="false"/>
+
+  <include file="$(find tarkbot_robot)/launch/real_bringup.launch">
+    <arg name="robot_port" value="$(arg robot_port)"/>
+    <arg name="lidar_port" value="$(arg lidar_port)"/>
+    <arg name="start_lidar" value="$(arg start_lidar)"/>
+  </include>
+
+  <include file="$(find tarkbot_navigation)/launch/real_localization.launch">
+    <arg name="map" value="$(arg map)"/>
+    <arg name="rviz" value="false"/>
+  </include>
+
+  <include file="$(find tarkbot_navigation)/launch/real_nav_safe.launch">
+    <arg name="rviz" value="false"/>
+    <arg name="startup_delay" value="$(arg startup_delay)"/>
+  </include>
+
+  <include if="$(arg start_vision)"
+           file="$(find wt_openmv_vision)/launch/vision.launch">
+    <arg name="serial_port" value="$(arg camera_port)"/>
+    <arg name="publish_debug" value="$(arg publish_vision_debug)"/>
+  </include>
+
+  <include if="$(arg start_safety)"
+           file="$(find wt_openmv_vision)/launch/safety.launch"/>
+  <node if="$(arg start_vision_view)" pkg="rqt_image_view" type="rqt_image_view"
+        name="vision_view" args="/vision/debug/compressed" output="screen"/>
+
+</launch>

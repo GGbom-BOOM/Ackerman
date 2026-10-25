@@ -1,0 +1,41 @@
+<!--
+  仿真一键建图：Gazebo + gmapping + RViz。
+
+  和 sim_nav.launch 的区别：
+    - 没有 map_server，也没有静态 map -> odom：
+      map -> odom 由 gmapping 发布，它是唯一发布者。
+    - 没有 move_base：建图阶段只遥控小车绕场，不做导航。
+
+  起来后另开一个终端遥控（仿真和真机同一套接口）：
+    rosrun teleop_twist_keyboard teleop_twist_keyboard.py \
+      _speed:=0.25 _turn:=0.5
+
+  阿克曼底盘不能原地转：j/l 会被限幅成 0，用 i 直行、u/o/m/. 走弧线；
+  R_min = 0.55 m，0.5 m 宽的内部道路不要尝试掉头。
+
+  建好图后保存（gmapping 还活着时执行）：
+    roslaunch tarkbot_navigation save_map.launch
+
+  运行：
+    roslaunch tarkbot_navigation sim_slam.launch
+    roslaunch tarkbot_navigation sim_slam.launch gui:=false rviz:=false
+-->
+<launch>
+  <arg name="gui"   default="true" />
+  <arg name="rviz"  default="true" />
+  <arg name="world" default="$(find tark_gazebo)/worlds/tarkbot.world" />
+
+  <!-- 仿真底盘：/odom、odom -> base_footprint TF、/scan、robot_state_publisher。
+       这里不启动它自带的 RViz，下面用建图专用的 mapping.rviz。 -->
+  <include file="$(find tark_gazebo)/launch/gazebo.launch">
+    <arg name="world" value="$(arg world)" />
+    <arg name="gui"   value="$(arg gui)" />
+    <arg name="rviz"  value="false" />
+  </include>
+
+  <!-- 建图链：雷达滤波 + gmapping（+ 可选 RViz）。 -->
+  <include file="$(find tarkbot_navigation)/launch/slam.launch">
+    <arg name="start_scan_filter" value="true" />
+    <arg name="rviz"              value="$(arg rviz)" />
+  </include>
+</launch>

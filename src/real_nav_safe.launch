@@ -1,0 +1,13 @@
+<launch>
+  <!-- move_base publishes /nav_cmd_vel; the safety interlock is the only
+       publisher of /cmd_vel to the chassis. -->
+  <arg name="rviz" default="false"/>
+  <arg name="startup_delay" default="3.0"/>
+
+  <remap from="cmd_vel" to="/nav_cmd_vel"/>
+
+  <include file="$(find tarkbot_navigation)/launch/real_nav.launch">
+    <arg name="rviz" value="$(arg rviz)"/>
+    <arg name="startup_delay" value="$(arg startup_delay)"/>
+  </include>
+</launch>

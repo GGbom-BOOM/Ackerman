@@ -1,0 +1,59 @@
+<!--
+  真机定位：静态地图 + 雷达滤波 + jie_ware/lidar_loc。
+
+  前置：tarkbot_robot/launch/real_bringup.launch 已启动，
+        即有 /scan（frame_id=lidar_link）和 odom -> base_footprint TF。
+
+  本文件发布：
+    /map            map_server
+    /scan_filtered  /scan 经 laser_filters 过滤（去掉车体自碰）
+    map -> odom     lidar_loc，输入 /scan_filtered
+
+  地图是必填参数，真机不能用仿真里的 maps/tarkbot_map.yaml：
+    roslaunch tarkbot_navigation real_localization.launch \
+      map:=$(find tarkbot_navigation)/maps/site1.yaml
+
+  地图 yaml 里的 image 是绝对路径，拷到 Pi 后要确认这一行指向
+  实际存在的 .pgm/.png 文件。
+
+  lidar_loc 收到地图后默认按 (0,0,0) 起算。如果车不在建图起点，
+  先在 RViz 里用 2D Pose Estimate 给一个粗略位姿（话题 /initialpose），
+  等定位收敛后再点 2D Nav Goal。
+-->
+<launch>
+  <!-- 必填：真机现场建好的地图 yaml -->
+  <arg name="map"/>
+
+  <arg name="base_frame"  default="base_footprint"/>
+  <arg name="odom_frame"  default="odom"/>
+  <arg name="laser_frame" default="lidar_link"/>
+  <arg name="laser_topic" default="/scan_filtered"/>
+  <arg name="rviz"        default="false"/>
+
+  <!-- 1. 静态地图 -->
+  <node pkg="map_server" type="map_server" name="map_server"
+        args="$(arg map)" output="screen"/>
+
+  <!-- 2. /scan -> /scan_filtered。真机和仿真共用同一份
+          config/laser_filters.yaml（0.15 m 距离下限）。如果实车自碰
+          距离和仿真不同，先量一下再改这个文件。 -->
+  <include file="$(find tarkbot_navigation)/launch/scan_filter.launch">
+    <arg name="input_topic"  value="/scan"/>
+    <arg name="output_topic" value="$(arg laser_topic)"/>
+  </include>
+
+  <!-- 3. 激光定位，发布 map -> odom。
+         把 transform_tolerance 提前 0.5 s，避免 TEB 在两次 TF 之间
+         查询时外推报错（与仿真参数一致）。 -->
+  <node pkg="jie_ware" type="lidar_loc" name="lidar_loc" output="screen">
+    <param name="base_frame"          value="$(arg base_frame)"/>
+    <param name="odom_frame"          value="$(arg odom_frame)"/>
+    <param name="laser_frame"         value="$(arg laser_frame)"/>
+    <param name="laser_topic"         value="$(arg laser_topic)"/>
+    <param name="transform_tolerance" value="0.5"/>
+  </node>
+
+  <!-- 4. RViz 可选。config/nav.rviz 的 Fixed Frame 是 map。 -->
+  <node if="$(arg rviz)" pkg="rviz" type="rviz" name="rviz"
+        args="-d $(find tarkbot_navigation)/config/nav.rviz" output="screen"/>
+</launch>

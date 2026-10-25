@@ -1,0 +1,80 @@
+<!--
+  仿真一键导航：Gazebo + 地图 + 激光定位 + move_base + RViz。
+
+  定位用 jie_ware 的 lidar_loc（激光定位）代替 AMCL：它订阅 /map 和
+  激光扫描，在地图障碍物的距离渐变场上做局部搜索，直接发布
+  map -> odom，不维护粒子。静态地图锚在 map 系里，车在 map 里转动时
+  地图和代价地图不会跟着旋转。
+
+  运行：
+    roslaunch tarkbot_navigation sim_nav.launch
+    roslaunch tarkbot_navigation sim_nav.launch gui:=false rviz:=false
+
+  起来后 RViz 里：
+    1. Fixed Frame 已经设为 map
+    2. 点工具栏 "2D Nav Goal"
+    3. 在地图上按住左键拖出朝向，松开即发送目标
+
+  地图 maps/tarkbot_map.yaml 现在是从 Gazebo 地板贴图
+  (tark_gazebo/media/materials/textures/field_floor.png) 生成的校园静态
+  地图，栅格/原点和出生位姿严格对应：
+    map 原点 = 出生位姿 (-0.54, 0.34, yaw=-90deg)，
+    map_x = 0.34 - world_y, map_y = world_x + 0.54。
+  Gazebo box 顶面 UV 的 90° 旋转已按 MeshManager::CreateBox 处理，
+  并用俯视相机核对过四栋楼的质心（偏差 < 2 cm）；推导和验证数据见
+  maps/README_static_map.md。
+  lidar_loc 收图后仍以 (0,0,0) 开始匹配，不需要人工给初始位姿。
+  旧的 sim_slam 地图保留在 maps/tarkbot_map_slam.yaml，需要时用
+  map:=.../maps/tarkbot_map_slam.yaml 覆盖。
+-->
+<launch>
+  <arg name="gui"           default="true" />
+  <arg name="rviz"          default="true" />
+  <arg name="map"           default="$(find tarkbot_navigation)/maps/tarkbot_map.yaml" />
+  <!-- Gazebo 起物理、spawn 模型、lidar_loc 收到地图和第一帧 /scan_filtered
+       并发布 map -> odom 都需要几秒；move_base 的 costmap 初始化只等一次
+       map -> base_footprint，等不到会卡在 unconnected trees。 -->
+  <arg name="startup_delay" default="8.0" />
+
+  <!-- 1. 仿真底盘。这里不启动它自带的 RViz，下面统一用 nav.rviz。 -->
+  <include file="$(find tark_gazebo)/launch/gazebo.launch">
+    <arg name="gui"  value="$(arg gui)" />
+    <arg name="rviz" value="false" />
+  </include>
+
+  <!-- 2. 地图。默认用从 Gazebo 地板贴图生成的校园静态地图
+         （9.6 m × 9.6 m，origin -5,-5），换地图用 map:=... 覆盖。 -->
+  <node pkg="map_server" type="map_server" name="map_server"
+        args="$(arg map)" output="screen" />
+
+  <!-- 3. 定位：jie_ware 的 lidar_loc 发布 map -> odom。
+       - 订阅滤波后的 /scan_filtered，和代价地图用同一份雷达数据。
+       - 收到 /map 后自动把位姿初始化到 map (0,0,0)：当前静态地图的
+         原点就是出生位姿，不需要人工点 2D Pose Estimate。
+       - 之后每帧雷达都在上一帧位姿附近做纯激光局部搜索（5 cm / 1°
+         步长爬山），收敛后发布 map -> odom。它不用轮式里程计做预测，
+         odom 打滑不会把定位带偏。
+       - 仍然订阅 /initialpose：定位明显偏了时，可以用 RViz 的
+         "2D Pose Estimate" 重新给位置。
+       - laser_frame 必须是模型里的 lidar_link（仿真雷达的 frame_id），
+         base_frame / odom_frame 与 TF 树保持一致。 -->
+  <node pkg="jie_ware" type="lidar_loc" name="lidar_loc" output="screen">
+    <param name="base_frame"  value="base_footprint" />
+    <param name="odom_frame"  value="odom" />
+    <param name="laser_frame" value="lidar_link" />
+    <param name="laser_topic" value="/scan_filtered" />
+    <!-- map -> odom 时间戳提前 0.5 s（同 AMCL 的 transform_tolerance），
+         否则 TEB 按当前时刻查询时会偶尔外推出 16 ms 的 Extrapolation Error。 -->
+    <param name="transform_tolerance" value="0.5" />
+  </node>
+
+  <!-- 4. move_base：同时启动 /scan -> /scan_filtered 滤波。 -->
+  <include file="$(find tarkbot_navigation)/launch/move_base.launch">
+    <arg name="start_scan_filter" value="true" />
+    <arg name="startup_delay"     value="$(arg startup_delay)" />
+  </include>
+
+  <!-- 5. 导航用 RViz：Fixed Frame=map，带 Map/LaserScan/Path/Costmap 显示。 -->
+  <node if="$(arg rviz)" pkg="rviz" type="rviz" name="rviz"
+        args="-d $(find tarkbot_navigation)/config/nav.rviz" output="screen" />
+</launch>

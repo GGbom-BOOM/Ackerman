@@ -1,0 +1,17 @@
+<launch>
+    <!-- 机器人模型描述：直接加载本包内的 robot.urdf -->
+    <param name="robot_description" textfile="$(find tarkbot_gazebo)/tarkbot_model/robot.urdf" />
+
+    <!-- 关节状态发布。带 GUI 的版本可手动拖动滑块，观察前轮转向/车轮转动 -->
+    <node pkg="joint_state_publisher_gui" type="joint_state_publisher_gui"
+          name="joint_state_publisher_gui" output="screen" />
+
+    <!-- 依据 robot_description + 关节状态发布 TF -->
+    <node pkg="robot_state_publisher" type="robot_state_publisher"
+          name="robot_state_publisher" output="screen" />
+
+    <!-- RViz，加载本包自带的显示配置(已配好 RobotModel / TF / Grid，固定坐标系为 base_footprint) -->
+    <node pkg="rviz" type="rviz" name="rviz"
+          args="-d $(find tarkbot_gazebo)/tarkbot_model/rviz/tarkbot_model.rviz"
+          output="screen" />
+</launch>

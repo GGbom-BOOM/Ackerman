@@ -1,0 +1,32 @@
+// 本包自定义材质。目录约定：
+//   <tark_gazebo>/media/materials/scripts/tarkbot.material
+//   <tark_gazebo>/media/materials/textures/*.png
+// 世界文件里用 <uri>file://media/materials/scripts/tarkbot.material</uri> 引用，
+// 所以 <tark_gazebo> 包根目录必须出现在 GAZEBO_RESOURCE_PATH 里 ——
+// launch/gazebo.launch 已经把它加进去了。
+
+// 场地底板贴图：整张图铺满 3x3 m 的 road_base 顶面（不平铺）。
+// 原图由用户提供（/home/hh/地板.png，含黄色边界、绿化带、斑马线、红点等
+// 全部场地图案）。tex_address_mode clamp 防止边缘过滤时采到对侧像素。
+material Tarkbot/FieldFloor
+{
+  receive_shadows on
+
+  technique
+  {
+    pass
+    {
+      ambient 0.55 0.55 0.55 1.0
+      diffuse 0.90 0.90 0.90 1.0
+      specular 0.02 0.02 0.02 1.0 4.0
+
+      texture_unit
+      {
+        texture field_floor.png
+        filtering anisotropic
+        max_anisotropy 16
+        tex_address_mode clamp
+      }
+    }
+  }
+}

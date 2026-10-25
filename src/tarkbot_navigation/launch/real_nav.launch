@@ -1,0 +1,29 @@
+<!--
+  真机 move_base：只起导航，不起定位/地图/滤波。
+
+  前置：
+    1. roslaunch tarkbot_robot real_bringup.launch
+    2. roslaunch tarkbot_navigation real_localization.launch map:=...
+       并且已经在 RViz 里确认定位收敛（或刚给过 2D Pose Estimate）
+
+  此时 /odom、/scan_filtered、/map、map -> odom 都已就绪，再启动：
+    roslaunch tarkbot_navigation real_nav.launch
+    roslaunch tarkbot_navigation real_nav.launch rviz:=true
+
+  滤波节点已经在 real_localization.launch 里起过了，这里用
+  start_scan_filter:=false，避免节点重名和 /scan_filtered 被重复发布。
+-->
+<launch>
+  <arg name="rviz"          default="false"/>
+  <!-- move_base 启动前等 map -> base_footprint 的余量。真机上定位
+       已经先起好时 3 s 足够；定位收敛慢就加大。 -->
+  <arg name="startup_delay" default="3.0"/>
+
+  <include file="$(find tarkbot_navigation)/launch/move_base.launch">
+    <arg name="start_scan_filter" value="false"/>
+    <arg name="startup_delay"    value="$(arg startup_delay)"/>
+  </include>
+
+  <node if="$(arg rviz)" pkg="rviz" type="rviz" name="rviz"
+        args="-d $(find tarkbot_navigation)/config/nav.rviz" output="screen"/>
+</launch>

@@ -1,0 +1,17 @@
+# Vision-only person reference-box interlock.
+person_topic: /vision/persons
+nav_cmd_topic: /nav_cmd_vel
+cmd_vel_topic: /cmd_vel
+allow_topic: /vision/allow_drive
+
+person_min_confidence: 0.28
+person_min_area_ratio: 0.0015
+
+# Missing/stale vision or navigation input is fail-safe STOP.
+vision_timeout: 0.60
+nav_timeout: 0.50
+publish_rate: 20.0
+
+# No LiDAR distance gate, no person hold time, no automatic bypass timer.
+# A person inside the calibrated safe box stops immediately. The car resumes
+# as soon as no confirmed person is inside that box.

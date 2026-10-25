@@ -1,0 +1,66 @@
+# gmapping（slam_gmapping）建图参数。
+#
+# 加载方式：必须在 launch 的 <node> 标签内部用 <rosparam command="load">，
+# 这样参数会落到 /slam_gmapping/* 私有命名空间；放到 launch 顶层 gmapping
+# 读不到，会退回默认值（包括 ±100 m 的地图边界，内存占用很大）。
+#
+# 坐标系：仿真插件和真机驱动都发布 odom -> base_footprint，
+# robot_state_publisher 发布 base_footprint -> ... -> lidar_link，
+# gmapping 负责发布 map -> odom。三个 frame 名字必须和下面对上。
+
+base_frame: base_footprint
+odom_frame: odom
+map_frame: map
+
+# 地图栅格：0.05 m 与 maps/tarkbot_map.yaml、maps/empty_20m.yaml、
+# move_base 两个 costmap 一致。
+# 场地只有 3 m x 3 m（围墙在 ±1.4875），±5 m 边界足够；
+# 换更大的真实场地时要同步改 xmin/ymin/xmax/ymax，否则地图会被截断。
+delta: 0.05
+xmin: -5.0
+ymin: -5.0
+xmax: 5.0
+ymax: 5.0
+
+# 占用判定阈值，与地图 yaml 的 occupied_thresh 一致。
+occ_thresh: 0.25
+
+# 默认 5 s 才发一次 /map，RViz 里看着像卡住；1 s 刷新一次。
+map_update_interval: 1.0
+# map -> odom TF 发布周期，20 Hz。不能设 0，否则 TF 断掉，RViz/move_base 全挂。
+transform_publish_period: 0.05
+
+# 雷达量程 0.12~8.0 m。
+# maxUrange：扫描匹配/似然场使用的最大距离，超过的 beam 直接跳过。
+# maxRange：地图更新用的激光最大距离。必须保持 maxUrange <= maxRange。
+maxRange: 8.0
+maxUrange: 7.5
+
+# 扫描匹配器参数（gmapping 默认值，这里显式写出来便于调）。
+sigma: 0.05
+kernelSize: 1
+lstep: 0.05
+astep: 0.05
+iterations: 5
+lsigma: 0.075
+ogain: 3.0
+lskip: 0
+throttle_scans: 1
+
+# 运动更新阈值：阿克曼低速小场地，位移 10 cm / 转角 0.2 rad 更新一次；
+# 静止时每 0.5 s 也更新一次，让粒子收敛。
+linearUpdate: 0.10
+angularUpdate: 0.20
+temporalUpdate: 0.5
+
+# 360 线 10 Hz 雷达，50 个粒子足够，再多只是吃 CPU。
+particles: 50
+# 小场地特征少，minimumScore 保持 0，避免扫描匹配失败丢帧。
+minimumScore: 0.0
+resampleThreshold: 0.5
+
+# 似然场采样步长（默认值）。
+llsamplerange: 0.01
+llsamplestep: 0.01
+lasamplerange: 0.005
+lasamplestep: 0.005

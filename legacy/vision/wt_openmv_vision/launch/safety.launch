@@ -1,0 +1,7 @@
+<launch>
+  <node pkg="wt_openmv_vision" type="safety_interlock.py"
+        name="wt_openmv_safety_interlock" output="screen">
+    <rosparam command="load"
+              file="$(find wt_openmv_vision)/config/safety.yaml"/>
+  </node>
+</launch>

@@ -1,0 +1,35 @@
+# 多航点定点导航的航点表（scripts/waypoint_nav.py 使用）。
+#
+#   roslaunch tarkbot_navigation sim_nav.launch       # 先起导航栈
+#   roslaunch tarkbot_navigation waypoint_nav.launch  # 再按本表逐点导航
+#
+# 坐标单位：米；yaw 单位：弧度（逆时针为正，0 = 朝向 map 的 +x 方向）。
+# 列表顺序就是行驶顺序，想改坐标/顺序直接改下面的列表即可。
+#   dwell：到达该点后原地停留的秒数，0 表示不停留。
+#
+# 坐标系是 map，不是 Gazebo 的 world。若从 Gazebo/世界系量到坐标，先换算：
+#   map_x   = 0.34 - world_y
+#   map_y   = world_x + 0.54
+#   map_yaw = world_yaw + 1.5708
+# （推导见 maps/README_static_map.md；出生点在 map 的 (0,0)，朝 map +x。）
+#
+# 当前所有点都落在校园地图的道路中心线上（离障碍约 0.20 m），
+# 按列表顺序行驶，P8 回到出生点附近结束。P2/P3/P5/P7 到达后各停 5 s。
+#
+# 注意 GlobalPlanner 的 allow_unknown 是 false，坐标必须落在建图得到的
+# 自由区域（栅格值 0）里，落在未知区域的目标会报 "Failed to get a plan"。
+# 可以先在 RViz 里用 2D Nav Goal 试一下目标，再抄到下面。
+
+frame_id: map
+goal_timeout: 180.0
+
+waypoints:
+  - {name: P1, x:  0.54, y:  -0.26, yaw: -1.57, dwell: 0.0}
+  - {name: P2, x: -0.86, y:   0.13, yaw:  1.57, dwell: 5.0}
+  - {name: P3, x:  1.09, y:   1.77, yaw:  0.00, dwell: 5.0}
+  - {name: P4, x:  1.51, y:  -0.26, yaw: -1.57, dwell: 0.0} # 原 Gazebo (-0.80, -1.17, yaw=-1.57)
+  - {name: P4', x: -0.27, y: -0.64, yaw:  3.14, dwell: 0.0} # 原 Gazebo (-1.18, 0.61, yaw=1.57)
+  - {name: P5, x: -0.85, y:   1.32, yaw:  1.57, dwell: 5.0}
+  - {name: P6, x:  1.54, y:   1.41, yaw: -1.57, dwell: 0.0}
+  - {name: P7, x:  1.07, y:  -0.67, yaw:  3.14, dwell: 5.0}
+  - {name: P8, x:  0.02, y:   0.04, yaw:  0.00, dwell: 0.0} #结束点（出生点附近）

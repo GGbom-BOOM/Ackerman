@@ -1,0 +1,9 @@
+std_msgs/Header header
+float32 fps
+float32 inference_ms
+bool camera_connected
+bool model_loaded
+string mode
+bool reference_configured
+float32 safe_height_ratio
+uint32 person_tracks

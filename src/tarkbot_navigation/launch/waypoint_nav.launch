@@ -1,0 +1,25 @@
+<!--
+  多航点定点导航：按 config/waypoints.yaml 的顺序依次前往 8 个航点。
+
+  前置条件：导航栈已经启动（sim_nav.launch 或 move_base.launch），
+  即 /move_base action server、/map、TF map -> odom -> base_footprint 都在。
+
+  运行：
+    # 终端 1
+    roslaunch tarkbot_navigation sim_nav.launch
+    # 终端 2
+    roslaunch tarkbot_navigation waypoint_nav.launch
+
+  换一组航点用 waypoints_file:=/path/to/other.yaml 覆盖。
+  本节点会等 move_base 就绪后再开始，所以两个 launch 的启动顺序不敏感。
+-->
+<launch>
+  <arg name="waypoints_file"
+       default="$(find tarkbot_navigation)/config/waypoints.yaml" />
+
+  <node pkg="tarkbot_navigation" type="waypoint_nav.py" name="waypoint_nav"
+        output="screen" required="true">
+    <!-- 加载到节点私有命名空间：~frame_id / ~waypoints / ~goal_timeout -->
+    <rosparam file="$(arg waypoints_file)" command="load" />
+  </node>
+</launch>

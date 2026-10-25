@@ -1,0 +1,22 @@
+# tarkbot 校园静态地图（Gazebo 地板贴图投影到 map 系）
+#
+# 生成来源：src/tark_gazebo/media/materials/textures/field_floor.png
+# 栅格与坐标沿用原 tarkbot_map.yaml：192x192, 0.05 m, origin (-5,-5,0)。
+# map 原点 = 仿真出生位姿 (-0.54, 0.34, yaw=-90deg)：
+#   map_x = 0.34 - world_y
+#   map_y = world_x + 0.54
+# 贴图 -> world（Gazebo box 顶面 UV：u 沿 world -y，v 沿 world -x；
+# Ogre/OpenGL 上传时 PNG 第 0 行对应 v=0）：
+#   world_x = 1.5 - (py+0.5)*3/2048
+#   world_y = 1.5 - (px+0.5)*3/2048
+#
+# 值：254 白 = 可通行道路；0 黑 = 黄线/建筑/场地外沿；
+#     205 灰 = 3x3 m 场地以外的未知区域。
+# RViz（Fixed Frame=map）里地图方向与 field_floor.png 的显示方向一致；
+# field_floor.png 本身是用户原图逆时针转 90 度后的版本。
+image: tarkbot_map.pgm
+resolution: 0.050000
+origin: [-5.000000, -5.000000, 0.000000]
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.196

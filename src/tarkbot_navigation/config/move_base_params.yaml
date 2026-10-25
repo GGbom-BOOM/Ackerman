@@ -1,0 +1,27 @@
+# 基线：linorobot/linorobot (BSD-2-Clause)
+#   https://github.com/linorobot/linorobot/blob/master/param/navigation/move_base_params.yaml
+# 以及 tianbot/tianracer (GPLv3) 的 move_base_params.yaml 中
+#   clearing_rotation_allowed: false 这一阿克曼必要项。
+#
+# 关键点：clearing_rotation_allowed 必须为 false，
+# 阿克曼底盘没有原地旋转能力，move_base 的“原地旋转清障”恢复行为会发
+# 纯角速度指令，被 tarkbot_robot 的 ackermannLimit() 直接置零。
+
+shutdown_costmaps: false
+
+controller_frequency: 10.0
+controller_patience: 3.0
+
+planner_frequency: 1.0
+planner_patience: 5.0
+
+oscillation_timeout: 10.0
+oscillation_distance: 0.2
+
+# 阿克曼：禁止原地旋转恢复
+clearing_rotation_allowed: false
+recovery_behavior_enabled: true
+conservative_reset_dist: 0.3
+
+base_global_planner: global_planner/GlobalPlanner
+base_local_planner: teb_local_planner/TebLocalPlannerROS

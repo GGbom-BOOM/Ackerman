@@ -1,0 +1,80 @@
+<!--
+  真机 bringup：底盘串口 + URDF TF + RPLidar C1。
+
+  对外接口与仿真 gazebo.launch 一致：
+    /cmd_vel  -> 底盘
+    /odom、/imu、/bat_vol、odom -> base_footprint
+    /scan      <- RPLidar C1，frame_id=lidar_link
+    base_footprint -> base_link -> lidar_link / camera_link（robot_state_publisher）
+
+  依赖：
+    - 本包 tarkbot_robot
+    - 模型包 tarkbot_gazebo（robot.urdf + meshes）
+    - 雷达包 rplidar_ros（工作空间里的 src/rplidar_ros）
+      不想在这里起雷达时用 start_lidar:=false，在别处启动驱动即可。
+
+  设备名建议先用 udev 固定，见 udev/README.md：
+    /dev/tarkbot_base -> 下位机（230400）
+    /dev/rplidar      -> RPLidar C1（460800）
+
+  运行：
+    roslaunch tarkbot_robot real_bringup.launch
+    roslaunch tarkbot_robot real_bringup.launch \
+      robot_port:=/dev/ttyUSB0 lidar_port:=/dev/ttyUSB1
+-->
+<launch>
+  <!-- 底盘串口 -->
+  <arg name="robot_port" default="/dev/tarkbot_base"/>
+
+  <!-- RPLidar C1：460800 8N1，10 Hz，Standard 模式 -->
+  <arg name="lidar_port"  default="/dev/rplidar"/>
+  <arg name="lidar_baud"  default="460800"/>
+  <arg name="lidar_frame" default="lidar_link"/>
+  <arg name="start_lidar" default="true"/>
+
+  <!-- robot.urdf 里没有 imu_link；驱动默认发 imu_link，改到 base_link
+       避免 /imu 的 frame_id 在 TF 树里悬空。导航本身不用 IMU。 -->
+  <arg name="imu_frame" default="base_link"/>
+
+  <!-- 首次上真机先用 0.6 m/s；确认方向、刹车和急停都正常后再放大。
+       TEB 的 max_vel_x 也要一起改（config/teb_local_planner_params.yaml）。 -->
+  <arg name="max_linear_speed" default="0.6"/>
+
+  <!-- 只影响 RViz 里的轮子/前桥显示，不参与控制 -->
+  <arg name="start_joint_state_publisher" default="true"/>
+
+  <!-- 1. 底盘串口驱动 -->
+  <include file="$(find tarkbot_robot)/launch/robot.launch">
+    <arg name="robot_port"       value="$(arg robot_port)"/>
+    <arg name="imu_frame"        value="$(arg imu_frame)"/>
+    <arg name="max_linear_speed" value="$(arg max_linear_speed)"/>
+  </include>
+
+  <!-- 2. 真实模型 TF。robot_state_publisher 会先把 fixed joint 发出来，
+         所以 lidar_link 不依赖 joint_states；joint_state_publisher 只是
+         让 RViz 里的轮子和前桥有显示。 -->
+  <param name="robot_description"
+         textfile="$(find tarkbot_gazebo)/tarkbot_model/robot.urdf"/>
+  <node pkg="robot_state_publisher" type="robot_state_publisher"
+        name="robot_state_publisher" output="screen"/>
+
+  <node if="$(arg start_joint_state_publisher)"
+        pkg="joint_state_publisher" type="joint_state_publisher"
+        name="joint_state_publisher" output="screen">
+    <param name="use_gui" value="false"/>
+  </node>
+
+  <!-- 3. 雷达。发布 /scan，frame_id 必须是 lidar_link：
+         代价地图按消息 frame_id 做变换，lidar_loc 按 laser_frame 查 TF。 -->
+  <node if="$(arg start_lidar)"
+        pkg="rplidar_ros" type="rplidarNode" name="rplidarNode" output="screen">
+    <param name="serial_port"      value="$(arg lidar_port)"/>
+    <param name="serial_baudrate"  value="$(arg lidar_baud)"/>
+    <param name="frame_id"         value="$(arg lidar_frame)"/>
+    <param name="inverted"         value="false"/>
+    <param name="angle_compensate" value="true"/>
+    <param name="scan_frequency"   value="10.0"/>
+    <param name="scan_mode"        value="Standard"/>
+    <remap from="scan" to="/scan"/>
+  </node>
+</launch>

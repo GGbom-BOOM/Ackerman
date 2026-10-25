@@ -1,0 +1,14 @@
+<launch>
+  <arg name="serial_port" default="/dev/ttyACM0"/>
+  <arg name="model_path" default="$(find wt_openmv_vision)/models/yolov8n_320.onnx"/>
+  <arg name="publish_debug" default="true"/>
+
+  <node pkg="wt_openmv_vision" type="vision_node.py"
+        name="wt_openmv_vision" output="screen">
+    <rosparam command="load"
+              file="$(find wt_openmv_vision)/config/vision.yaml"/>
+    <param name="serial_port" value="$(arg serial_port)"/>
+    <param name="model_path" value="$(arg model_path)"/>
+    <param name="publish_debug" value="$(arg publish_debug)"/>
+  </node>
+</launch>

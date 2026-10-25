@@ -1,0 +1,13 @@
+digraph G {
+"base_link" -> "back_left_wheel"[label="Broadcaster: /robot_state_publisher\nAverage rate: 49.607 Hz\nMost recent transform: 130.545 ( 0.012 sec old)\nBuffer length: 4.959 sec\n"];
+"base_footprint" -> "base_link"[label="Broadcaster: /robot_state_publisher\nAverage rate: 10000.000 Hz\nMost recent transform: 0.000 ( 130.557 sec old)\nBuffer length: 0.000 sec\n"];
+"base_link" -> "back_right_wheel"[label="Broadcaster: /robot_state_publisher\nAverage rate: 49.607 Hz\nMost recent transform: 130.545 ( 0.012 sec old)\nBuffer length: 4.959 sec\n"];
+"base_link" -> "front_connect"[label="Broadcaster: /robot_state_publisher\nAverage rate: 49.607 Hz\nMost recent transform: 130.545 ( 0.012 sec old)\nBuffer length: 4.959 sec\n"];
+"front_connect" -> "front_left_wheel"[label="Broadcaster: /robot_state_publisher\nAverage rate: 49.607 Hz\nMost recent transform: 130.545 ( 0.012 sec old)\nBuffer length: 4.959 sec\n"];
+"front_connect" -> "front_right_wheel"[label="Broadcaster: /robot_state_publisher\nAverage rate: 49.607 Hz\nMost recent transform: 130.545 ( 0.012 sec old)\nBuffer length: 4.959 sec\n"];
+"odom" -> "base_footprint"[label="Broadcaster: /gazebo\nAverage rate: 50.213 Hz\nMost recent transform: 130.544 ( 0.013 sec old)\nBuffer length: 4.939 sec\n"];
+edge [style=invis];
+ subgraph cluster_legend { style=bold; color=black; label ="view_frames Result";
+"Recorded at time: 130.557"[ shape=plaintext ] ;
+ }->"odom";
+}

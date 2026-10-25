@@ -1,0 +1,55 @@
+# 基线：linorobot/linorobot (BSD-2-Clause)
+#   https://github.com/linorobot/linorobot/blob/master/param/navigation/costmap_common_params.yaml
+# Copyright (c) 2017, linorobot
+#
+# Tarkbot 适配（对应 maps/tarkbot_map.yaml 校园静态地图）：
+#   车体外形由 tarkbot_gazebo/tarkbot_model/robot.urdf 的网格实测：
+#     x ∈ [-0.115, +0.115]（车长 0.23 m）
+#     y ∈ [-0.094, +0.094]（车宽 0.187 m；半宽 0.0935 m 取 0.094 m，
+#                          把车轮外沿也包进去）
+#   道路净宽（两条黄色边线内沿之间）约 0.40 m，在 0.05 m 栅格上正好
+#   覆盖 8 个格心。地图生成脚本按格心采样，保住了这 8 格。
+#   GlobalPlanner 只负责给出一条拓扑上可行的路径，曲率可行性由 TEB 保证。
+
+footprint: [[-0.115, -0.094], [-0.115, 0.094], [0.115, 0.094], [0.115, -0.094]]
+# footprint 已按网格实测到车轮外沿，不要再加 padding。
+# 0.40 m 的路去掉两侧黄线，给车宽 0.187 m 留下的余量只有约 0.10 m；
+# padding 每多 1 cm 都会让 inscribed_radius 变大，直接吃掉窄路里的可行区域。
+footprint_padding: 0.0
+transform_tolerance: 0.5
+
+obstacle_layer:
+  enabled: true
+  obstacle_range: 2.5
+  raytrace_range: 3.5
+  # 用滤波后的 /scan_filtered（见 config/laser_filters.yaml），
+  # 原始 /scan 保留用于调试。仿真雷达 360 线，量程 0.12~8.0 m。
+  observation_sources: scan
+  scan:
+    data_type: LaserScan
+    topic: /scan_filtered
+    marking: true
+    clearing: true
+    inf_is_valid: true
+
+inflation_layer:
+  enabled: true
+  # 窄路专用参数。0.05 m 栅格下这是最小的一圈有效膨胀：
+  #   cellDistance(0.05) = ceil(0.05/0.05) = 1 格。
+  #   - 障碍格本身 254；
+  #   - 紧邻障碍的第 1 圈（0.05 m）≤ inscribed_radius(0.094 m) ⇒ 253；
+  #   - 第 2 圈（0.10 m）不在膨胀缓存里 ⇒ 0。
+  # 8 格宽的路（障碍格在第 0/7 格）因此是：
+  #   253 | 0 | 0 | 0 | 0 | 0 | 0 | 253
+  # 中间 6 格（0.30 m）可通行，车宽 0.187 m 左右各剩约 5.6 cm。
+  # 再调到 0.04 或更小，在 0.05 m 栅格上仍是同一圈，代价图不变；
+  # 只有设成 0 才会让 253 圈消失，不推荐：GlobalPlanner 会贴墙规划，
+  # TEB 可能因 footprint 约束拒绝跟踪。
+  inflation_radius: 0.06
+  # 当前半径只覆盖 1 圈 253，cost_scaling_factor 实际不参与计算；
+  # 保留 9.0 是为了以后调大 inflation_radius 时仍有合适的衰减。
+  cost_scaling_factor: 9.0
+
+static_layer:
+  enabled: true
+  map_topic: map

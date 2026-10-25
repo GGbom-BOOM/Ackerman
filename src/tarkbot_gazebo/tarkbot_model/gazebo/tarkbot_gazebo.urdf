@@ -1,0 +1,687 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="generated_robot">
+  <!-- 里程计基座：tarkbot_robot 驱动发布的 TF 是 odom -> base_footprint，
+       这里补一个 base_footprint 作为模型根节点，方便与真机/Gazebo 的 TF 树对接。
+       base_link 已按 REP-103 摆正(+x 朝前)，故本关节不带旋转。 -->
+  <link name="base_footprint" />
+  <joint name="base_footprint_joint" type="fixed">
+    <!-- z 由 meshes/ 下的 STL 实测反算：轮径 66.36mm(半径 0.03318)。 -->
+    <origin xyz="0 0 0.01718" rpy="0 0 0" />
+    <parent link="base_footprint" />
+    <child link="base_link" />
+  </joint>
+  <link name="base_link">
+    <inertial>
+      <origin xyz="-0.022638929 -0.00021314615 0.021133011" rpy="0 0 0" />
+      <mass value="0.27310355" />
+      <inertia ixx="0.00036050588" iyy="0.0014827899" izz="0.0016932589" ixy="6.0068316e-06" ixz="4.5728861e-05" iyz="-4.842943e-07" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_003_solid_003.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_005_solid_005.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_006_solid_006.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_007_solid_007.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_008_solid_008.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_009_solid_009.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_010_solid_010.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_011_solid_011.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_012_solid_012.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_013_solid_013.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_014_solid_014.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_015_solid_015.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_016_solid_016.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_017_solid_017.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_018_solid_018.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_019_solid_019.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_020_solid_020.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_021_solid_021.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_026_solid_026.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_028_solid_028.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_032_solid_032.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_038_solid_038.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_039_solid_039.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_040_solid_040.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_041_solid_041.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_002_solid_002.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_030_solid_030.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_001_solid_001.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_004_solid_004.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.115 0.056 -0.001" rpy="0 0 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_042_solid_042.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.02275" rpy="0 0 0" />
+      <geometry>
+        <box size="0.23 0.1526 0.0505" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="back_left_wheel">
+    <inertial>
+      <origin xyz="-1.7867679e-06 1.584704e-06 -0.0031815868" rpy="0 0 0" />
+      <mass value="0.040722245" />
+      <inertia ixx="1.6840795e-05" iyy="1.6781135e-05" izz="2.8307961e-05" ixy="-3.236292e-09" ixz="-2.5138789e-10" iyz="9.5639237e-10" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.035 0.018 -0.0285" rpy="0 1.5707963 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_031_solid_031.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.035 0.018 -0.0285" rpy="0 1.5707963 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_033_solid_033.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.0048" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.033181" length="0.0288" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="back_right_wheel">
+    <inertial>
+      <origin xyz="1.7877476e-06 1.585092e-06 0.0031815843" rpy="0 0 0" />
+      <mass value="0.04072226" />
+      <inertia ixx="1.68408e-05" iyy="1.678114e-05" izz="2.8307971e-05" ixy="3.2363718e-09" ixz="-2.5151225e-10" iyz="-9.5637697e-10" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.035 0.018 0.1405" rpy="0 1.5707963 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_029_solid_029.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.035 0.018 0.1405" rpy="0 1.5707963 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_027_solid_027.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.0048" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.033181" length="0.0288" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="front_connect">
+    <inertial>
+      <origin xyz="-0.0115 -0.025988061 0.014084748" rpy="0 0 0" />
+      <mass value="0.0070918635" />
+      <inertia ixx="1.4405849e-06" iyy="1.6106517e-05" izz="1.730127e-05" ixy="-4.0748845e-14" ixz="0" iyz="-1.0393096e-07" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.0675 -0.196 -0.002" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_043_solid_043.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.0675 -0.196 -0.002" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_025_solid_025.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.0675 -0.196 -0.002" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_023_solid_023.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.0675 -0.196 -0.002" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_022_solid_022.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.0675 -0.196 -0.002" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_024_solid_024.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="-0.0115 -0.02575 0.015" rpy="0 0 0" />
+      <geometry>
+        <box size="0.128 0.0415 0.022" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="front_left_wheel">
+    <inertial>
+      <origin xyz="2.4186645e-06 -6.7433031e-08 -0.0031815871" rpy="0 0 0" />
+      <mass value="0.040722246" />
+      <inertia ixx="1.6787676e-05" iyy="1.6834254e-05" izz="2.8307962e-05" ixy="1.8904869e-08" ixz="8.2731445e-10" iyz="5.1793738e-10" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.183 0.017 -0.0282" rpy="0 1.5707963 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_036_solid_036.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.183 0.017 -0.0282" rpy="0 1.5707963 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_035_solid_035.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.0048" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.033181" length="0.0288" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="front_right_wheel">
+    <inertial>
+      <origin xyz="1.488456e-06 2.5656001e-06 0.0031815873" rpy="0 0 0" />
+      <mass value="0.040722248" />
+      <inertia ixx="1.6780814e-05" iyy="1.6841116e-05" izz="2.8307962e-05" ixy="-6.6180723e-10" ixz="-2.8107706e-10" iyz="-5.8193894e-10" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.183 0.017 0.1402" rpy="0 1.5707963 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_034_solid_034.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <visual>
+      <origin xyz="-0.183 0.017 0.1402" rpy="0 1.5707963 -1.5707963" />
+      <geometry>
+        <mesh filename="package://tarkbot_gazebo/tarkbot_model/meshes/part_037_solid_037.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.0048" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.033176" length="0.0288" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="back_left_wheel_joint" type="continuous">
+    <origin xyz="-0.08 0.0845 0.017" rpy="-1.5707963 0 0" />
+    <parent link="base_link" />
+    <child link="back_left_wheel" />
+    <axis xyz="0 0 1" />
+    <dynamics damping="0.005" friction="0" />
+    <limit effort="10" velocity="5" />
+  </joint>
+  <joint name="back_right_wheel_joint" type="continuous">
+    <origin xyz="-0.08 -0.0845 0.017" rpy="-1.5707963 0 0" />
+    <parent link="base_link" />
+    <child link="back_right_wheel" />
+    <axis xyz="0 0 1" />
+    <dynamics damping="0.005" friction="0" />
+    <limit effort="10" velocity="5" />
+  </joint>
+  <joint name="front_connect_joint" type="revolute">
+    <origin xyz="0.081 -0.0115 0.001" rpy="0 0 -1.5707963" />
+    <parent link="base_link" />
+    <child link="front_connect" />
+    <axis xyz="0 0 1" />
+    <dynamics damping="0.1" friction="0" />
+    <limit lower="-0.26179939" upper="0.26179939" effort="10" velocity="5" />
+  </joint>
+  <joint name="front_left_wheel_joint" type="continuous">
+    <origin xyz="-0.0957 -0.013 0.015" rpy="-1.5707963 0 1.5707963" />
+    <parent link="front_connect" />
+    <child link="front_left_wheel" />
+    <axis xyz="0 0 1" />
+    <!-- 从动轮不能带黏性阻尼：damping 的力矩随轮速线性增长(c·ω)，两个前轮
+         0.005 N·m·s/rad 就相当于 9.1·v N 的刹车；整车 0.671kg，后轴抓地力
+         上限才 3.6N，车速一过 0.4m/s 后轮就打滑空转——轮速照旧精准等于指令
+         (编码器因此按指令速度积里程计)，车却几乎不走、打方向也推头。
+         实测：改前 1.2m/s 指令只走 0.4m/s，改后 100% 跟随。
+         真机/robot.urdf 里本来就没有这个值，它只坑 Gazebo。 -->
+    <dynamics damping="0.0" friction="0" />
+    <limit effort="10" velocity="5" />
+  </joint>
+  <joint name="front_right_wheel_joint" type="continuous">
+    <origin xyz="0.0727 -0.013 0.015" rpy="-1.5707963 0 1.5707963" />
+    <parent link="front_connect" />
+    <child link="front_right_wheel" />
+    <axis xyz="0 0 1" />
+    <!-- 同上：从动轮不要黏性阻尼，理由见 front_left_wheel_joint -->
+    <dynamics damping="0.0" friction="0" />
+    <limit effort="10" velocity="5" />
+  </joint>
+  <!-- ==================== 传感器：雷达 + 摄像头 ====================
+       与 robot.urdf 里的同名段落逐字一致（同样是手工加的，不在 CAD 里），
+       两边改动要一起改。几何本身已经是基本体，不需要像 CAD 那 43 个网格
+       碰撞体一样再换一遍；Gazebo 侧的差别只有下面的 <gazebo reference>
+       材质。
+
+       模型(link/joint)与 robot.urdf 逐字一致；驱动只在本文件的 <gazebo
+       reference> 里：lidar_link 上挂 ray 传感器发 /scan，camera_link 上挂
+       相机发 /camera/image_raw。robot.urdf 里没有这些 <sensor>，所以纯 RViz
+       的 model.launch 不会有传感器话题。
+
+       雷达扫描面 (= lidar_link 原点 = 传感器原点) z=0.097、摄像头盒顶 0.063，
+       留 34mm —— 摄像头在正前方，扫描面低于它就会挡出一个永久盲区。
+       改了雷达/立柱/摄像头的任一高度都要回来核对这里。
+       ============================================================== -->
+  <link name="lidar_support">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.008" />
+      <!-- 实心圆柱 m(3r²+L²)/12，L 0.02→0.04 后重算；izz 绕轴只跟 r 有关，不变 -->
+      <inertia ixx="1.1946667e-06" iyy="1.1946667e-06" izz="2.56e-07" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.008" length="0.04" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.008" length="0.04" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="lidar_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.17" />
+      <!-- 同上，雷达本体厚度减半后重算 -->
+      <inertia ixx="4.3364167e-05" iyy="4.3364167e-05" izz="7.65e-05" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.03" length="0.019" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.03" length="0.019" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="camera_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.05" />
+      <!-- 长方体 m(b²+c²)/12 等，三边减半后重算 -->
+      <inertia ixx="3.046875e-06" iyy="1.875e-06" izz="3.046875e-06" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.015 0.0225 0.015" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.015 0.0225 0.015" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="camera_optical_frame" />
+  <joint name="lidar_support_joint" type="fixed">
+    <!-- 杆长 0.02→0.04，原点上移同样的 0.01，杆底仍贴在车顶 0.048 上 -->
+    <origin xyz="0 0 0.068" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="lidar_support" />
+  </joint>
+  <joint name="lidar_joint" type="fixed">
+    <origin xyz="0 0 0.029" rpy="0 0 0" />
+    <parent link="lidar_support" />
+    <child link="lidar_link" />
+  </joint>
+  <joint name="camera_joint" type="fixed">
+    <!-- 盒子三边减半后 z 由 0.063 降到 0.0555，保持盒底仍贴在车顶 0.048 上 -->
+    <origin xyz="0.098 0 0.0555" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="camera_link" />
+  </joint>
+  <joint name="camera_optical_joint" type="fixed">
+    <!-- 镜头面在盒子 +x 面（x 半宽）上，盒宽减半后从 0.015 变 0.0075 -->
+    <origin xyz="0.0075 0 0" rpy="-1.5707963 0 -1.5707963" />
+    <parent link="camera_link" />
+    <child link="camera_optical_frame" />
+  </joint>
+  <!-- ==================== 以下内容仅供仿真使用 ====================
+       本文件是在 tarkbot_model/robot.urdf 基础上手工维护的 Gazebo 版本：
+       格式/外观相关的 <gazebo reference> 与驱动插件 <plugin> 都加在这里，
+       真正的模型(link/joint)改动要先改 robot.urdf 再同步过来。
+       (原来这里写着由 tools/make_gazebo_urdf.py 生成，该脚本仓库里并不存在)
+       ============================================================ -->
+  <gazebo reference="base_link">
+    <mu1>0.9</mu1>
+    <mu2>0.9</mu2>
+    <material>
+      <ambient>0.25 0.28 0.32 1</ambient>
+      <diffuse>0.45 0.50 0.56 1</diffuse>
+    </material>
+  </gazebo>
+  <gazebo reference="back_left_wheel">
+    <mu1>0.9</mu1>
+    <mu2>0.9</mu2>
+    <material>
+      <ambient>0.05 0.05 0.05 1</ambient>
+      <diffuse>0.12 0.12 0.12 1</diffuse>
+    </material>
+  </gazebo>
+  <gazebo reference="back_right_wheel">
+    <mu1>0.9</mu1>
+    <mu2>0.9</mu2>
+    <material>
+      <ambient>0.05 0.05 0.05 1</ambient>
+      <diffuse>0.12 0.12 0.12 1</diffuse>
+    </material>
+  </gazebo>
+  <gazebo reference="front_connect">
+    <mu1>0.9</mu1>
+    <mu2>0.9</mu2>
+    <material>
+      <ambient>0.20 0.20 0.22 1</ambient>
+      <diffuse>0.35 0.35 0.38 1</diffuse>
+    </material>
+  </gazebo>
+  <gazebo reference="front_left_wheel">
+    <mu1>0.9</mu1>
+    <mu2>0.9</mu2>
+    <material>
+      <ambient>0.05 0.05 0.05 1</ambient>
+      <diffuse>0.12 0.12 0.12 1</diffuse>
+    </material>
+  </gazebo>
+  <gazebo reference="front_right_wheel">
+    <mu1>0.9</mu1>
+    <mu2>0.9</mu2>
+    <material>
+      <ambient>0.05 0.05 0.05 1</ambient>
+      <diffuse>0.12 0.12 0.12 1</diffuse>
+    </material>
+  </gazebo>
+  <!-- 雷达立柱：当成一小截金属支柱，颜色比车身亮一点好分辨 -->
+  <gazebo reference="lidar_support">
+    <mu1>0.9</mu1>
+    <mu2>0.9</mu2>
+    <material>
+      <ambient>0.15 0.15 0.17 1</ambient>
+      <diffuse>0.30 0.30 0.33 1</diffuse>
+    </material>
+  </gazebo>
+  <!-- ================= 雷达 ================= -->
+  <gazebo reference="lidar_link">
+    <mu1>0.9</mu1>
+    <mu2>0.9</mu2>
+    <material>
+      <ambient>0.05 0.05 0.05 1</ambient>
+      <diffuse>0.10 0.10 0.10 1</diffuse>
+    </material>
+    <sensor type="ray" name="lidar">
+      <pose>0 0 0 0 0 0</pose>
+      <visualize>false</visualize>
+      <update_rate>10</update_rate>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159265</min_angle>
+            <max_angle>3.14159265</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.12</min>
+          <max>8.0</max>
+          <resolution>0.01</resolution>
+        </range>
+      </ray>
+      <plugin name="lidar" filename="libgazebo_ros_laser.so">
+        <topicName>scan</topicName>
+        <frameName>lidar_link</frameName>
+      </plugin>
+    </sensor>
+  </gazebo>
+  <!-- ================= 摄像头 ================= -->
+  <gazebo reference="camera_link">
+    <mu1>0.9</mu1>
+    <mu2>0.9</mu2>
+    <material>
+      <ambient>0.10 0.10 0.12 1</ambient>
+      <diffuse>0.20 0.22 0.26 1</diffuse>
+    </material>
+    <sensor type="camera" name="camera">
+      <!-- 相机本体的原点在盒子中心，镜头面在 +x 半宽处 -->
+      <pose>0.0075 0 0 0 0 0</pose>
+      <visualize>false</visualize>
+      <update_rate>30</update_rate>
+      <camera name="head">
+        <horizontal_fov>1.047</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.05</near>
+          <far>10.0</far>
+        </clip>
+      </camera>
+      <plugin name="camera" filename="libgazebo_ros_camera.so">
+        <alwaysOn>false</alwaysOn>
+        <updateRate>0.0</updateRate>
+        <cameraName>camera</cameraName>
+        <imageTopicName>image_raw</imageTopicName>
+        <cameraInfoTopicName>camera_info</cameraInfoTopicName>
+        <frameName>camera_optical_frame</frameName>
+      </plugin>
+    </sensor>
+  </gazebo>
+  <!-- ================= 仿真驱动：下位机 + 关节状态 =================
+       分层与真机一致(见 tarkbot_robot/src/tarkbot_robot.cpp)：
+         ROS 侧  tark_gazebo 的 tarkbot_sim_drive 节点只做阿克曼限幅，
+                 把 (v, ω) 发到 drive_cmd；
+         下位机  本插件 libtarkbot_sim_mcu.so 扮演真机的 OpenCTR 板，
+                 自己做逆解算(δ = atan(H·ω/v)、v_L/R = v ∓ ω·W/2)，
+                 驱动前桥舵机关节与两个后轮关节，并用后轮编码器反算 odom + TF。
+       不再需要 ros_control：插件直接驱动关节，也就没有 transmission 与
+       controller yaml，控制器参数都在下面的 <plugin> 里。
+
+       前轮两个关节(前端从动轮)故意不给任何插件：不认领 = 不受力 = 随地面自由滚动，
+       与真机前轮无驱动一致；硬塞一个恒 0 的速度指令反而像一直踩着刹车。
+       同理，这两个关节自己的 damping 也必须为 0，否则"自由滚动"是假的——见
+       上面 front_*_wheel_joint 里的说明。
+
+       几何参数取自 meshes/*.stl 实测，改模型时要一起改：
+         wheelbase        前桥立轴轴线到后轮轴线的 x 向距离，(0.081-0.013)-(-0.08)=0.148
+         wheel_separation 后轮接触中心距，关节原点距 0.169 减去两侧沿轴向的 ∓0.0048
+         wheel_radius     车轮外径 66.36mm
+       ============================================================ -->
+  <gazebo>
+    <plugin name="tarkbot_sim_mcu" filename="libtarkbot_sim_mcu.so">
+      <!-- 接口：与真机 tarkbot_robot 同名同义，(v, ω) 单位 m/s、rad/s -->
+      <command_topic>drive_cmd</command_topic>
+      <odometry_topic>odom</odometry_topic>
+      <odometry_frame>odom</odometry_frame>
+      <robot_base_frame>base_footprint</robot_base_frame>
+      <publish_odom_tf>true</publish_odom_tf>
+      <!-- 真机下位机的数据周期就是 50Hz -->
+      <update_rate>50</update_rate>
+
+      <!-- 关节：只认领舵机与两个后轮，前轮从动 -->
+      <steering_joint>front_connect_joint</steering_joint>
+      <left_wheel_joint>back_left_wheel_joint</left_wheel_joint>
+      <right_wheel_joint>back_right_wheel_joint</right_wheel_joint>
+
+      <wheelbase>0.148</wheelbase>
+      <wheel_separation>0.1594</wheel_separation>
+      <wheel_radius>0.03318</wheel_radius>
+
+      <!-- 机械与伺服：前桥转角还受关节自身限位(±15°)约束，插件直接读 URDF -->
+      <max_wheel_speed>40.0</max_wheel_speed>   <!-- 约 1.33m/s，覆盖真机 1.2m/s 上限 -->
+      <wheel_torque>0.5</wheel_torque>          <!-- 后轮电机力矩上限，Nm -->
+      <steering_torque>2.0</steering_torque>    <!-- 舵机力矩上限，Nm -->
+      <steering_max_rate>4.0</steering_max_rate> <!-- 舵机最大角速度，rad/s -->
+      <steering_gain>20.0</steering_gain>        <!-- 舵机位置环增益，rad/s per rad -->
+      <steering_tolerance>0.003</steering_tolerance> <!-- 舵机到位死区，rad -->
+      <!-- 收不到 drive_cmd 就停车回正，真机下位机也有同类保护 -->
+      <cmd_timeout>0.5</cmd_timeout>
+    </plugin>
+
+    <!-- 源码包里的开源插件，替掉原来的 joint_state_controller：
+         给 robot_state_publisher 喂 /joint_states，五个活动关节都要列上。
+         robotNamespace 必须是 "/"，否则话题会挂到模型命名空间下变成
+         /tarkbot/joint_states，robot_state_publisher 收不到。 -->
+    <plugin name="joint_state_publisher" filename="libgazebo_ros_joint_state_publisher.so">
+      <robotNamespace>/</robotNamespace>
+      <updateRate>50</updateRate>
+      <jointName>front_connect_joint,front_left_wheel_joint,front_right_wheel_joint,back_left_wheel_joint,back_right_wheel_joint</jointName>
+    </plugin>
+  </gazebo>
+</robot>

@@ -1,0 +1,47 @@
+<!--
+  Tarkbot gmapping 建图启动文件（只启动建图链，不含底盘/仿真/导航）。
+
+  前置条件：
+    1. /odom 和 odom -> base_footprint TF
+       （仿真用 tark_gazebo/launch/gazebo.launch，真机用 tarkbot_robot/launch/robot.launch）
+    2. base_footprint -> ... -> lidar_link TF（robot_state_publisher）
+    3. /scan 原始激光（frame_id 必须是 lidar_link）
+    4. 不要同时启动 map_server 或静态 map -> odom：
+       gmapping 必须是 map -> odom 的唯一发布者，否则 TF 会打架。
+
+  雷达默认先经过 scan_filter.launch 滤波（/scan -> /scan_filtered），
+  去掉车体自碰回波（0.15 m 以内）。要直接用原始 /scan 建图：
+    roslaunch tarkbot_navigation slam.launch \
+      start_scan_filter:=false output_scan_topic:=/scan
+
+  运行：
+    roslaunch tarkbot_navigation slam.launch              # 无 RViz
+    roslaunch tarkbot_navigation slam.launch rviz:=true   # 顺带开建图 RViz
+
+  注意：gmapping 没有 scan_topic 参数，只订阅相对话题 scan，这里用 remap。
+-->
+<launch>
+  <arg name="start_scan_filter" default="true" />
+  <arg name="input_scan_topic"  default="/scan" />
+  <arg name="output_scan_topic" default="/scan_filtered" />
+  <arg name="rviz"              default="false" />
+
+  <!-- /scan -> /scan_filtered。output_scan_topic 不能和 input_scan_topic
+       相同，否则滤波节点会订阅自己的输出。 -->
+  <include if="$(arg start_scan_filter)"
+           file="$(find tarkbot_navigation)/launch/scan_filter.launch">
+    <arg name="input_topic"  value="$(arg input_scan_topic)" />
+    <arg name="output_topic" value="$(arg output_scan_topic)" />
+  </include>
+
+  <node pkg="gmapping" type="slam_gmapping" name="slam_gmapping" output="screen">
+    <!-- 必须在 node 标签内加载：gmapping 从私有命名空间读参数。 -->
+    <rosparam command="load"
+              file="$(find tarkbot_navigation)/config/gmapping_params.yaml" />
+    <remap from="scan" to="$(arg output_scan_topic)" />
+  </node>
+
+  <!-- 建图用 RViz：Fixed Frame=map，带 Map/LaserScan/RobotModel 显示。 -->
+  <node if="$(arg rviz)" pkg="rviz" type="rviz" name="rviz"
+        args="-d $(find tarkbot_navigation)/config/mapping.rviz" output="screen" />
+</launch>

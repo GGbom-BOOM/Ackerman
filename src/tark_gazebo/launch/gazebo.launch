@@ -1,0 +1,112 @@
+<launch>
+    <!-- 在 Gazebo 里显示并驱动小车。对外接口与真机 tarkbot_robot 一致：
+           收 /cmd_vel（linear.x 单位 m/s、angular.z 单位 rad/s）
+           发 /odom 和 odom -> base_footprint 的 TF
+         所以同一套 teleop / 上层算法在仿真和真机之间可以直接换。
+
+         分层与真机一一对应，没有 ros_control 这一层：
+           上层        /cmd_vel
+           ROS 侧节点  tarkbot_sim_drive   只做阿克曼限幅，发 (v, ω) 到 /drive_cmd
+                                      （真机这里是串口）
+           仿真下位机  libtarkbot_sim_mcu.so 模型插件，写在模型描述里，
+                                     做阿克曼逆解算、驱动前桥舵机与两个后轮关节，
+                                     并用后轮编码器求 v、前轮转角求 ω 反算 /odom + TF
+           摆模型      spawn_model 放进 Gazebo，插件随模型一起加载
+
+         机械口径：前轮是从动轮（插件不认领，随地面滚动），后轮是两个编码器
+         电机驱动的主动轮，转向由前桥舵机带动整根前桥完成。
+
+         用法：
+           roslaunch tark_gazebo gazebo.launch                # 带 GUI
+           roslaunch tark_gazebo gazebo.launch gui:=false     # 只跑物理，无窗口
+           roslaunch tark_gazebo gazebo.launch rviz:=true     # 顺带开 RViz
+    -->
+
+    <arg name="world"   default="$(find tark_gazebo)/worlds/tarkbot.world" />
+    <arg name="gui"     default="true" />
+    <arg name="paused"  default="false" />
+    <arg name="verbose" default="false" />
+    <arg name="rviz"    default="false" />
+
+    <!-- 自定义材质/贴图的搜索路径。world 里 road_base 的
+           <uri>file://media/materials/scripts/tarkbot.material</uri>
+         是相对 GAZEBO_RESOURCE_PATH 找的，包根目录必须在这里。
+         ⚠ GAZEBO_RESOURCE_PATH 一旦设置就会**替换** Gazebo 的默认资源目录
+           （/usr/share/gazebo-11，内置材质、RTShaderLib 都在那儿），
+           所以没设置时必须自己把默认目录补上，否则 gzserver 找不到
+           empty.world / 着色器库，整个 world 都起不来。 -->
+    <env name="GAZEBO_RESOURCE_PATH"
+         value="$(find tark_gazebo):$(optenv GAZEBO_RESOURCE_PATH /usr/share/gazebo-11)" />
+
+    <!-- 底盘参数：与真机 launch/robot.launch 同名同值，要改就两边一起改。
+         注意这些只是 ROS 侧的阿克曼限幅参数；下位机的几何与机械参数
+         （轴距/轮距/轮径/舵机限速等）在模型描述的 <plugin> 里，见
+         tarkbot_gazebo/tarkbot_model/gazebo/tarkbot_gazebo.urdf。 -->
+    <arg name="wheelbase"                default="0.15" />
+    <arg name="max_linear_speed"         default="1.2" />
+    <arg name="max_steering_angle"       default="30.0" />
+    <arg name="min_turning_radius"       default="0.55" />
+    <arg name="enforce_ackermann_limits" default="true" />
+
+    <!-- Gazebo 本体。use_sim_time 必须开，否则 odom/TF 的时间戳是墙上时间，
+         和 RViz 对不上。world 文件里的 <physics> 不会被这个 include 覆盖。
+         插件搜索路径不在这里设：libgazebo_ros_paths_plugin 会把本包
+         package.xml 里 <export><gazebo_ros plugin_path=...> 声明的目录加进去，
+         而它同时关掉了 pluginPathsFromEnv，设 GAZEBO_PLUGIN_PATH 是没用的。 -->
+    <include file="$(find gazebo_ros)/launch/empty_world.launch">
+        <arg name="world_name"   value="$(arg world)" />
+        <arg name="gui"          value="$(arg gui)" />
+        <arg name="paused"       value="$(arg paused)" />
+        <arg name="verbose"      value="$(arg verbose)" />
+        <arg name="use_sim_time" value="true" />
+    </include>
+
+    <!-- 仿真用的模型描述，在 tarkbot_gazebo 包里（模型归那个包管）：
+         视觉网格与 robot.urdf 一致，碰撞体是基本体，并带仿真下位机插件与
+         关节状态插件。这份文件是手工维护的（没有生成脚本），改了 robot.urdf
+         里的 link/joint 要手工同步过来。 -->
+    <param name="robot_description"
+           textfile="$(find tarkbot_gazebo)/tarkbot_model/gazebo/tarkbot_gazebo.urdf" />
+
+    <!-- ROS 侧驱动：cmd_vel -> 阿克曼限幅 -> (v, ω) 发到下位机。
+         逆解算、驱动关节、算里程计都在插件里做，本节点不碰，与真机分层一致。 -->
+    <node pkg="tark_gazebo" type="tarkbot_sim_drive" name="tarkbot_sim_drive"
+          output="screen">
+        <param name="cmd_vel_topic" value="cmd_vel" />
+        <param name="drive_topic"   value="drive_cmd" />
+
+        <param name="wheelbase"                value="$(arg wheelbase)" />
+        <param name="max_linear_speed"         value="$(arg max_linear_speed)" />
+        <param name="max_steering_angle"       value="$(arg max_steering_angle)" />
+        <param name="min_turning_radius"       value="$(arg min_turning_radius)" />
+        <param name="enforce_ackermann_limits" value="$(arg enforce_ackermann_limits)" />
+    </node>
+
+    <!-- 依据 robot_description + 插件发的 /joint_states 发布 TF。
+         注意：这里不能放 joint_state_publisher(_gui) —— 它会往同一个 /joint_states
+         发 0 值，与 Gazebo 真值打架。那个 GUI 只属于纯 RViz 的 model.launch。 -->
+    <node pkg="robot_state_publisher" type="robot_state_publisher"
+          name="robot_state_publisher" output="screen" />
+
+    <!-- 把模型放进 Gazebo。z 给 0：base_footprint 落地时前轮刚好触地。
+         别给 0.01718 —— 那是 base_footprint->base_link 的偏移，不是离地高度。
+
+         x/y 放在内部横向道路中心 (0, -0.203)。old 出生点 (0,0) 在空场里没问题，
+         但换成校园场地后，车体碰撞盒（0.23 x 0.1526）的后左角会压进教学楼
+         绿化带的东南角（绿化带是 0.120m 高的实体），一 spawn 就被顶开。
+         横向内路 y 范围 [-0.414, +0.008]，中心 -0.203，整车都在路面内。
+
+         模型名 "tarkbot" 不能和 world 名撞车：world 已经叫 tarkbot_world 就是为了
+         避开这个（见 worlds/tarkbot.world 顶部的说明）。改名会连锁出 spawn 卡 10s、
+         gz model 查不到、GUI 拖车散架一串毛病。 -->
+    <node pkg="gazebo_ros" type="spawn_model" name="spawn_tarkbot" output="screen" respawn="false"
+          args="-urdf -param robot_description -model tarkbot -x -0.50 -y 0.32 -z 0 -Y -1.5708" />
+
+    <!-- 必须用 tarkbot_model_odom.rviz：Fixed Frame 是 odom，车会在网格上真的跑过去，
+         和 Gazebo 里看到的一致。别换成 tarkbot_model.rviz —— 那份的 Fixed Frame 是
+         base_footprint（那是配 model.launch + joint_state_publisher_gui 纯看模型用的），
+         车会被钉在画面正中、网格跟着车走，看着像"车没动"。 -->
+    <node if="$(arg rviz)" pkg="rviz" type="rviz" name="rviz"
+          args="-d $(find tarkbot_gazebo)/tarkbot_model/rviz/tarkbot_model_odom.rviz"
+          output="screen" />
+</launch>

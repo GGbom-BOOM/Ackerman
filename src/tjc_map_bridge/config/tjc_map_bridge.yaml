@@ -1,0 +1,37 @@
+port: /dev/tjc_screen
+baudrate: 9600
+# Preferred pose source: the same TF chain RViz and move_base use.
+map_frame: map
+target_frame: base_footprint
+tf_timeout: 0.08
+
+# Fallback when map TF is temporarily unavailable.
+amcl_pose_topic: /amcl_pose
+amcl_timeout: 1.0
+
+# The 3 m x 3 m map occupies x=0..239, y=0..239.
+map_origin_x: -1.0
+map_origin_y: -2.0
+map_size_m: 3.0
+# Rviz map is clockwise 90 deg from the screen map. Rotate around the
+# parked initial pose so the parking anchor stays fixed.
+map_rotation_rad: -1.57079632679
+map_rotation_anchor_x: 0.0
+map_rotation_anchor_y: 0.05
+screen_left: 0
+screen_top: 0
+screen_size: 240
+
+# The 320x240 map image is picture resource ID 0.
+map_picture_id: 0
+map_picture_x: 0
+map_picture_y: 0
+
+update_rate: 8.0
+min_pixel_change: 0.5
+heading_offset_rad: -1.57079632679
+marker_offset_x: 0.0
+marker_offset_y: 8.0
+# RGB565 yellow is 0xFFE0.
+arrow_color: 65504
+

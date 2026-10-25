@@ -1,0 +1,30 @@
+# 基线：linorobot/linorobot (BSD-2-Clause)
+#   https://github.com/linorobot/linorobot/blob/master/param/navigation/local_costmap_params.yaml
+# Copyright (c) 2017, linorobot
+#
+# 局部代价地图跟 odom 走滚动窗口。窗口 3×3 m 对小车的 TEB 足够，
+# 再大只会增加 TEB 的障碍物关联开销。
+#
+# 注意：这里必须加 static_layer。校园地图里的教学楼/宿舍楼/图书馆是
+# 画在地板上的，不是实体墙，/scan 打不到它们。如果局部代价地图只用
+# obstacle_layer，TEB 在路口切弯时就可能把车带进地图上的黑色建筑区。
+# 加 static_layer 后，局部窗口也会把 /map 的黑色区域当障碍；
+# track_unknown_space=true 让 3 m 场地外的 205 保持未知，
+# 避免 TEB 把墙外当成可通行区域。
+
+local_costmap:
+  global_frame: odom
+  robot_base_frame: base_footprint
+  update_frequency: 10.0
+  publish_frequency: 5.0
+  transform_tolerance: 0.5
+  rolling_window: true
+  width: 3.0
+  height: 3.0
+  resolution: 0.05
+  track_unknown_space: true
+
+  plugins:
+    - {name: static_layer,   type: "costmap_2d::StaticLayer"}
+    - {name: obstacle_layer,  type: "costmap_2d::ObstacleLayer"}
+    - {name: inflation_layer, type: "costmap_2d::InflationLayer"}
